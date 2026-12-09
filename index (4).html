@@ -1,0 +1,1586 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>The Withered Wood — Regional Gazetteer</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Cinzel (Display Serif) & Inter (Clean Mobile Body) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            forest: {
+              950: '#0c0f0d',
+              900: '#111412',
+              850: '#151a16',
+              800: '#181d19',
+              700: '#232b24',
+              600: '#313d33'
+            },
+            parchment: '#ece6d8',
+            sage: '#a3aba2',
+            brass: {
+              DEFAULT: '#c89d54',
+              light: '#dfb873',
+              dark: '#8f6b2e'
+            },
+            moonlit: '#8faab8',
+            crimson: {
+              DEFAULT: '#a83c3c',
+              dark: '#421717',
+              light: '#e06c6c'
+            }
+          },
+          fontFamily: {
+            serif: ['Cinzel', 'Georgia', 'serif'],
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Base Folk-Horror Dark Styling & Smooth Scrolling */
+    html, body {
+      background-color: #111412;
+      color: #ece6d8;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Hide scrollbars on horizontal filter strip while maintaining touch scroll */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Subtle lantern glow & atmospheric texture */
+    .lantern-glow {
+      box-shadow: 0 0 24px rgba(200, 157, 84, 0.14);
+    }
+    .hook-glow {
+      box-shadow: inset 0 0 18px rgba(168, 60, 60, 0.16);
+    }
+
+    /* Interactive Map Pin Pulse */
+    @keyframes subtlePulse {
+      0%, 100% { transform: scale(1); opacity: 0.92; }
+      50% { transform: scale(1.14); opacity: 1; }
+    }
+    .map-pin-group {
+      cursor: pointer;
+      transition: transform 0.18s ease;
+    }
+    .map-pin-group:hover .pin-core,
+    .map-pin-group:focus .pin-core {
+      fill: #dfb873;
+      stroke: #ece6d8;
+    }
+    .map-pin-highlight .pin-ring {
+      animation: subtlePulse 1.8s infinite ease-in-out;
+      stroke: #c89d54;
+      stroke-width: 2.5;
+    }
+
+    /* Bottom Sheet / Drawer Animation */
+    #detailModal {
+      transition: opacity 0.25s ease, visibility 0.25s ease;
+    }
+    #detailSheet {
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #detailModal.hidden-modal {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    #detailModal.hidden-modal #detailSheet {
+      transform: translateY(100%);
+    }
+    @media (min-width: 768px) {
+      #detailModal.hidden-modal #detailSheet {
+        transform: translateY(20px) scale(0.97);
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-forest-900 text-parchment antialiased selection:bg-brass/30 selection:text-parchment">
+
+  <!-- Sticky Top App Header -->
+  <header class="sticky top-0 z-30 bg-forest-950/95 backdrop-blur-md border-b border-forest-700/80 shadow-lg">
+    <div class="max-w-3xl mx-auto px-4 pt-3.5 pb-2.5">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <div class="flex items-center gap-2">
+            <!-- Lantern SVG Icon -->
+            <svg class="w-5 h-5 text-brass shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 3h6m-3 0v2m-4 3h8l1 9H7l1-9zm1 9l1 3h4l1-3M12 10v4" />
+            </svg>
+            <h1 class="font-serif text-lg sm:text-2xl font-bold tracking-wider text-parchment leading-tight">
+              THE WITHERED WOOD
+            </h1>
+          </div>
+          <p class="text-xs sm:text-sm text-sage mt-0.5 leading-snug">
+            Oakhaven, The Wharf &amp; Surrounding Marche • <span class="text-brass font-medium">DM Regional Gazetteer</span>
+          </p>
+        </div>
+
+        <!-- Visited Counter Pill -->
+        <div id="visitedCounterBadge" class="shrink-0 flex items-center gap-1.5 bg-forest-800 border border-forest-600 rounded-full px-3 py-1.5 text-xs font-medium text-sage" title="Places visited by your party">
+          <span class="w-2 h-2 rounded-full bg-brass"></span>
+          <span id="visitedCountText">0 / 18 Visited</span>
+        </div>
+      </div>
+
+      <!-- Search & View Mode Bar -->
+      <div class="mt-3 flex items-center gap-2">
+        <div class="relative flex-1">
+          <svg class="w-4 h-4 text-sage absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+            <circle cx="11" cy="11" r="8" />
+            <path stroke-linecap="round" d="M21 21l-4.35-4.35" />
+          </svg>
+          <input
+            id="searchInput"
+            type="search"
+            placeholder="Search places, NPCs, hooks (e.g. silver, Malory, roots)..."
+            class="w-full bg-forest-800 border border-forest-600 focus:border-brass focus:ring-1 focus:ring-brass rounded-xl pl-9 pr-8 py-2 text-sm text-parchment placeholder-sage/70 outline-none transition"
+          />
+          <button
+            id="clearSearchBtn"
+            type="button"
+            aria-label="Clear search"
+            class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-sage hover:text-parchment p-1"
+          >
+            ✕
+          </button>
+        </div>
+      </div>
+
+      <!-- View Switcher + Category Filter Pills -->
+      <div class="mt-2.5 flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+        <!-- View Mode Toggle -->
+        <div class="inline-flex rounded-xl bg-forest-800 p-0.5 border border-forest-700 shrink-0" role="tablist">
+          <button type="button" data-view="cards" class="view-tab px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-brass text-forest-950 transition">
+            Cards &amp; Map
+          </button>
+          <button type="button" data-view="table" class="view-tab px-2.5 py-1.5 rounded-lg text-xs font-semibold text-sage hover:text-parchment transition">
+            Quick Table
+          </button>
+        </div>
+
+        <div class="h-4 w-px bg-forest-700 shrink-0"></div>
+
+        <!-- Category Filters -->
+        <button type="button" data-cat="all" class="cat-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-parchment text-forest-950 transition">
+          All (18)
+        </button>
+        <button type="button" data-cat="core" class="cat-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-medium bg-forest-800 text-sage border border-forest-700 hover:border-brass/60 transition">
+          Village Core (8)
+        </button>
+        <button type="button" data-cat="wharf" class="cat-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-medium bg-forest-800 text-sage border border-forest-700 hover:border-brass/60 transition">
+          Coastal &amp; Wharf (3)
+        </button>
+        <button type="button" data-cat="craft" class="cat-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-medium bg-forest-800 text-sage border border-forest-700 hover:border-brass/60 transition">
+          Craft &amp; Trade (5)
+        </button>
+        <button type="button" data-cat="outlying" class="cat-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-medium bg-forest-800 text-sage border border-forest-700 hover:border-brass/60 transition">
+          Outlying &amp; Hooks (2)
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="max-w-3xl mx-auto px-4 pt-4 pb-20 space-y-5">
+
+    <!-- 1. Collapsible Village Overview & Disappearance Threads -->
+    <section class="bg-forest-800/90 border border-forest-700 rounded-2xl overflow-hidden lantern-glow">
+      <button
+        id="overviewToggle"
+        type="button"
+        aria-expanded="true"
+        class="w-full flex items-center justify-between px-4 py-3.5 text-left hover:bg-forest-700/40 transition"
+      >
+        <div class="flex items-center gap-2.5">
+          <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-brass/15 border border-brass/40 text-brass">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+            </svg>
+          </span>
+          <div>
+            <h2 class="font-serif text-sm sm:text-base font-bold text-parchment tracking-wide">
+              1. The Village of Oakhaven &amp; Mystery Threads
+            </h2>
+            <p class="text-xs text-sage">Traditional Medieval Fantasy &amp; Folk Horror • ~300 Souls</p>
+          </div>
+        </div>
+        <svg id="overviewChevron" class="w-5 h-5 text-brass transition-transform duration-200 rotate-180 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+        </svg>
+      </button>
+
+      <div id="overviewBody" class="px-4 pb-4 pt-1 border-t border-forest-700/70 space-y-3 text-sm leading-relaxed text-parchment/90">
+        <p>
+          <strong class="text-brass font-semibold">Overview:</strong> Nestled in a misty river valley near the coast and half a mile from the blackthorn boundary ditch of the <span class="text-moonlit font-medium">Enchanted Wood (The Withered Wood)</span>, Oakhaven is a timber-framed medieval settlement of roughly 300 souls. Named for the ancient, scarred oak groves that shelter the valley, its cobblestone lanes wind around a moss-covered central well and lead down toward a tidal creek and coastal wharf. Heavy iron lanterns hang from every gable, kept lit from dusk until dawn to hold back the creeping twilight fog.
+        </p>
+
+        <div class="bg-crimson-dark/50 border border-crimson/50 rounded-xl p-3.5 hook-glow">
+          <div class="flex items-center gap-2 text-crimson-light font-serif text-xs font-bold uppercase tracking-wider mb-1.5">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+            </svg>
+            Dual Disappearance Threads
+          </div>
+          <p class="text-xs sm:text-sm text-parchment/95 leading-relaxed">
+            The disappearances follow two distinct threads: <strong class="text-brass-light">Jo, Bessie, and Fanny</strong> vanished toward the <strong class="text-moonlit">Faraway Tree</strong>, while pupils from <strong class="text-brass-light">Malory Towers</strong> have been seen walking out into the surrounding marshes and disappearing into a hidden root system beneath the bog.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Interactive Illustrated Regional SVG Map -->
+    <section id="mapSection" class="bg-forest-800 border border-forest-700 rounded-2xl overflow-hidden shadow-xl">
+      <div class="flex items-center justify-between px-4 py-3 border-b border-forest-700/80 bg-forest-850">
+        <div class="flex items-center gap-2">
+          <svg class="w-4 h-4 text-brass" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
+          </svg>
+          <h2 class="font-serif text-sm font-bold tracking-wide text-parchment">
+            Interactive Valley &amp; Marche Map
+          </h2>
+        </div>
+        <button
+          id="toggleMapBtn"
+          type="button"
+          class="text-xs font-medium text-brass hover:text-brass-light px-2.5 py-1 rounded-lg bg-forest-800 border border-forest-600 transition"
+        >
+          Hide Map
+        </button>
+      </div>
+
+      <div id="mapWrapper" class="relative bg-[#131815]">
+        <!-- Legend Strip -->
+        <div class="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 bg-forest-900/80 border-b border-forest-700/60 text-[11px] text-sage">
+          <span>Tap any numbered pin to inspect location &amp; hooks</span>
+          <div class="flex items-center gap-3">
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-brass inline-block"></span> Village</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-moonlit inline-block"></span> Coast/Craft</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-crimson inline-block"></span> Outlying</span>
+          </div>
+        </div>
+
+        <!-- Responsive SVG Folk-Horror Regional Map -->
+        <div class="w-full overflow-hidden">
+          <svg id="regionalMapSvg" viewBox="0 0 800 540" class="w-full h-auto block select-none" role="img" aria-label="Interactive Map of Oakhaven, The Wharf, Cherry Tree Farm, The Withered Wood, and Malory Towers">
+            <defs>
+              <!-- Parchment-Charcoal Gradients -->
+              <radialGradient id="fogGrad" cx="50%" cy="45%" r="60%">
+                <stop offset="0%" stop-color="#1d241f" />
+                <stop offset="70%" stop-color="#131815" />
+                <stop offset="100%" stop-color="#0d110f" />
+              </radialGradient>
+              <linearGradient id="seaGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#142229" />
+                <stop offset="100%" stop-color="#0c151a" />
+              </linearGradient>
+              <linearGradient id="woodGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#0f1712" />
+                <stop offset="100%" stop-color="#18221b" />
+              </linearGradient>
+              <pattern id="marshHatch" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(25)">
+                <line x1="0" y1="0" x2="0" y2="12" stroke="#2d423e" stroke-width="1.2" stroke-opacity="0.45" />
+              </pattern>
+            </defs>
+
+            <!-- Base Landmass -->
+            <rect width="800" height="540" fill="url(#fogGrad)" />
+
+            <!-- The Sea & Tidal Creek (Bottom & Left) -->
+            <path d="M 0,340 Q 120,335 195,380 Q 260,415 340,420 Q 430,425 495,465 L 495,540 L 0,540 Z" fill="url(#seaGrad)" />
+            <!-- Tidal Creek Mouth Winding Into Oakhaven -->
+            <path d="M 275,405 Q 315,355 365,335 Q 425,312 465,260 Q 505,210 560,185" fill="none" stroke="#1b313a" stroke-width="22" stroke-linecap="round" />
+            <path d="M 275,405 Q 315,355 365,335 Q 425,312 465,260 Q 505,210 560,185" fill="none" stroke="#365966" stroke-width="2" stroke-dasharray="6 5" opacity="0.6" />
+
+            <!-- Surrounding Marshes (South-West & Tidal Inlets) -->
+            <path d="M 115,350 Q 180,315 255,355 Q 290,385 230,415 Q 150,425 115,350 Z" fill="url(#marshHatch)" stroke="#38524c" stroke-width="1" stroke-dasharray="3 3" />
+            <text x="175" y="378" fill="#6f8c85" font-family="Cinzel, serif" font-size="11" font-weight="600" text-anchor="middle" letter-spacing="1.5">CREEPING MARSHES</text>
+
+            <!-- The Withered Wood / Enchanted Wood (Top & Upper Right) -->
+            <path d="M 330,0 L 800,0 L 800,265 Q 720,245 645,195 Q 555,140 465,115 Q 380,92 330,0 Z" fill="url(#woodGrad)" />
+            <!-- Stylized Dead/Twisted Tree Silhouettes in The Withered Wood -->
+            <g stroke="#2c3b30" stroke-width="1.6" fill="none" opacity="0.85">
+              <path d="M 480,75 L 480,45 M 480,58 L 468,46 M 480,52 L 492,40" />
+              <path d="M 555,95 L 555,58 M 555,75 L 540,62 M 555,68 L 570,54" />
+              <path d="M 640,120 L 640,78 M 640,98 L 622,82 M 640,90 L 656,74" />
+              <path d="M 725,155 L 725,112 M 725,132 L 710,116 M 725,124 L 742,108" />
+              <path d="M 615,52 L 615,22 M 615,36 L 603,24 M 615,32 L 627,20" />
+              <path d="M 710,68 L 710,34 M 710,50 L 696,36 M 710,44 L 724,32" />
+            </g>
+            <!-- Faraway Tree Emblem -->
+            <circle cx="675" cy="68" r="18" fill="#171f1a" stroke="#8faab8" stroke-width="1.2" stroke-dasharray="3 2" />
+            <text x="675" y="42" fill="#8faab8" font-family="Cinzel, serif" font-size="11" font-weight="700" text-anchor="middle" letter-spacing="1.2">THE FARAWAY TREE</text>
+            <text x="565" y="32" fill="#778c7b" font-family="Cinzel, serif" font-size="14" font-weight="700" text-anchor="middle" letter-spacing="2.5">THE WITHERED WOOD</text>
+
+            <!-- Blackthorn Boundary Ditch -->
+            <path d="M 332,6 Q 382,94 467,117 Q 557,142 647,197 Q 722,247 796,267" fill="none" stroke="#a83c3c" stroke-width="2.5" stroke-dasharray="5 4" />
+            <text x="532" y="130" fill="#d47272" font-family="Inter, sans-serif" font-size="10" font-weight="600" transform="rotate(22 532,130)" letter-spacing="1">BLACKTHORN BOUNDARY DITCH</text>
+
+            <!-- Ridge Contour Lines (North Ridge & Hillock Ridge) -->
+            <ellipse cx="235" cy="95" rx="75" ry="34" fill="none" stroke="#2c362e" stroke-width="1.3" stroke-dasharray="4 3" />
+            <text x="235" y="68" fill="#8d968c" font-family="Cinzel, serif" font-size="10" font-weight="600" text-anchor="middle" letter-spacing="1">NORTH RIDGE</text>
+
+            <ellipse cx="350" cy="148" rx="56" ry="26" fill="none" stroke="#2c362e" stroke-width="1.3" stroke-dasharray="4 3" />
+            <text x="350" y="128" fill="#8d968c" font-family="Cinzel, serif" font-size="9.5" font-weight="600" text-anchor="middle" letter-spacing="1">HILLOCK RIDGE</text>
+
+            <!-- Roads & Lanes -->
+            <!-- Coastal Cliff Road to Malory Towers (South-West) -->
+            <path d="M 275,280 Q 190,295 120,335 Q 72,365 58,435" fill="none" stroke="#635846" stroke-width="3" stroke-dasharray="6 4" />
+            <text x="128" y="302" fill="#a39680" font-family="Inter, sans-serif" font-size="9.5" font-weight="600" transform="rotate(-18 128,302)">COASTAL CLIFF ROAD (4 HRS)</text>
+
+            <!-- Village Cobblestone Lanes & Road to Cherry Tree Farm -->
+            <path d="M 235,105 L 285,195 L 350,152 M 285,195 L 365,245 L 455,215 L 655,275 M 365,245 L 315,335 M 365,245 L 435,365" fill="none" stroke="#595041" stroke-width="2.5" stroke-linecap="round" />
+
+            <!-- Village Zone Subtle Halo -->
+            <ellipse cx="375" cy="235" rx="125" ry="75" fill="#c89d54" fill-opacity="0.04" stroke="#c89d54" stroke-opacity="0.2" stroke-width="1" />
+            <text x="380" y="212" fill="#c89d54" font-family="Cinzel, serif" font-size="13" font-weight="700" text-anchor="middle" letter-spacing="2" opacity="0.85">OAKHAVEN</text>
+
+            <!-- Jagged Sea Cliffs (Bottom Left - Malory Towers) -->
+            <path d="M 10,415 L 42,395 L 88,412 L 105,455 L 75,495 L 18,485 Z" fill="#1d2224" stroke="#536369" stroke-width="1.5" />
+
+            <!-- Compass Rose (Top Left) -->
+            <g transform="translate(52, 52)" opacity="0.75">
+              <circle cx="0" cy="0" r="22" fill="none" stroke="#c89d54" stroke-width="1" stroke-opacity="0.5" />
+              <polygon points="0,-20 4,-4 20,0 4,4 0,20 -4,4 -20,0 -4,-4" fill="#c89d54" fill-opacity="0.35" stroke="#c89d54" stroke-width="1" />
+              <text x="0" y="-25" fill="#c89d54" font-family="Cinzel, serif" font-size="10" font-weight="700" text-anchor="middle">N</text>
+            </g>
+
+            <!-- Interactive Location Pins Layer (Populated by JS) -->
+            <g id="mapPinsLayer"></g>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3A. Cards Grid View -->
+    <section id="cardsViewSection" class="space-y-3">
+      <div class="flex items-center justify-between px-1">
+        <h2 id="resultsHeading" class="font-serif text-sm sm:text-base font-bold text-parchment tracking-wide">
+          Showing All 18 Locations &amp; Enterprises
+        </h2>
+        <button id="resetFiltersBtn" type="button" class="hidden text-xs text-brass hover:underline">
+          Reset Filters
+        </button>
+      </div>
+
+      <!-- Empty State -->
+      <div id="emptyState" class="hidden bg-forest-800 border border-forest-700 rounded-2xl p-8 text-center space-y-2">
+        <p class="font-serif text-base text-parchment">No records match that search in Oakhaven.</p>
+        <p class="text-xs text-sage">Try searching for an NPC name (e.g., "Torin", "Grist"), item ("Cold Iron", "salt"), or hook ("silver", "well").</p>
+      </div>
+
+      <!-- Cards Container -->
+      <div id="locationsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
+    </section>
+
+    <!-- 3B. Master Quick-Reference Directory Table View -->
+    <section id="tableViewSection" class="hidden bg-forest-800 border border-forest-700 rounded-2xl overflow-hidden shadow-xl">
+      <div class="px-4 py-3 bg-forest-850 border-b border-forest-700 flex items-center justify-between">
+        <div>
+          <h2 class="font-serif text-sm sm:text-base font-bold text-parchment">
+            6. Master Quick-Reference Directory
+          </h2>
+          <p class="text-xs text-sage">Tap any row to open full DM card &amp; secret hooks</p>
+        </div>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+          <thead>
+            <tr class="bg-forest-900/90 text-brass font-serif uppercase text-[11px] tracking-wider border-b border-forest-700">
+              <th class="py-3 px-3.5">Location / Enterprise</th>
+              <th class="py-3 px-3">Key NPC(s)</th>
+              <th class="py-3 px-3.5">Role &amp; Campaign Hook</th>
+            </tr>
+          </thead>
+          <tbody id="quickTableBody" class="divide-y divide-forest-700/70"></tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 4. Mobile-First Slide-Up Detail Drawer / Modal -->
+  <div
+    id="detailModal"
+    class="hidden-modal fixed inset-0 z-50 flex items-end md:items-center justify-center bg-black/75 backdrop-blur-sm p-0 md:p-4"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modalTitle"
+  >
+    <!-- Backdrop click area -->
+    <div id="modalBackdrop" class="fixed inset-0"></div>
+
+    <!-- Bottom Sheet / Centered Card -->
+    <div
+      id="detailSheet"
+      class="relative z-10 w-full max-w-xl max-h-[90vh] flex flex-col bg-forest-850 border-t md:border border-forest-600 rounded-t-3xl md:rounded-2xl shadow-2xl overflow-hidden"
+    >
+      <!-- Mobile Drag Handle Indicator -->
+      <div class="md:hidden pt-2.5 pb-1 flex justify-center bg-forest-900">
+        <div class="w-10 h-1 rounded-full bg-forest-600"></div>
+      </div>
+
+      <!-- Modal Header -->
+      <div class="px-5 pt-3 pb-3.5 bg-forest-900 border-b border-forest-700 flex items-start justify-between gap-3">
+        <div>
+          <div class="flex flex-wrap items-center gap-2 mb-1">
+            <span id="modalNumberBadge" class="inline-flex items-center justify-center px-2 py-0.5 rounded-md text-[11px] font-bold bg-brass text-forest-950">
+              #1
+            </span>
+            <span id="modalCategoryBadge" class="text-[11px] font-semibold uppercase tracking-wider text-moonlit">
+              Core Village
+            </span>
+            <span class="text-forest-600">•</span>
+            <span id="modalDistrict" class="text-xs text-sage">
+              Cobblestone Market Lane
+            </span>
+          </div>
+          <h3 id="modalTitle" class="font-serif text-lg sm:text-xl font-bold text-parchment leading-snug">
+            Location Name
+          </h3>
+          <p id="modalSubtitle" class="text-xs text-brass mt-0.5 font-medium">
+            Sub-type • Sensory Tagline
+          </p>
+        </div>
+
+        <button
+          id="closeModalBtn"
+          type="button"
+          aria-label="Close details"
+          class="p-2 rounded-xl bg-forest-800 hover:bg-forest-700 text-sage hover:text-parchment border border-forest-700 transition shrink-0"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Modal Scrollable Content -->
+      <div id="modalBody" class="p-5 overflow-y-auto space-y-4 text-sm leading-relaxed">
+        <!-- Populated dynamically via JS -->
+      </div>
+
+      <!-- Modal Sticky Footer Actions -->
+      <div class="px-5 py-3.5 bg-forest-900 border-t border-forest-700 flex items-center justify-between gap-3">
+        <button
+          id="modalVisitedToggle"
+          type="button"
+          class="flex-1 flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl font-semibold text-xs sm:text-sm border transition"
+        >
+          <!-- Populated dynamically -->
+        </button>
+
+        <div class="flex items-center gap-1.5">
+          <button
+            id="prevLocationBtn"
+            type="button"
+            aria-label="Previous location"
+            class="p-2.5 rounded-xl bg-forest-800 hover:bg-forest-700 border border-forest-600 text-parchment transition"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+            </svg>
+          </button>
+          <button
+            id="nextLocationBtn"
+            type="button"
+            aria-label="Next location"
+            class="p-2.5 rounded-xl bg-forest-800 hover:bg-forest-700 border border-forest-600 text-parchment transition"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Complete Gazetteer Dataset & Interactive Application Logic -->
+  <script>
+    /**
+     * Complete structured dataset faithfully preserving every location, NPC,
+     * stat block role, specialty craft/stock, and plot/gothic hook from
+     * Oakhaven_Regional_Gazetteer.odt.
+     */
+    const GAZETTEER_DATA = [
+      {
+        id: 1,
+        name: "The Crooked Cleaver",
+        type: "Butcher",
+        category: "core",
+        categoryLabel: "Core Village Establishment",
+        district: "Cobblestone Market Lane",
+        tagline: "Smells of woodsmoke, brine, and copper",
+        mapCoords: { x: 355, y: 238 },
+        placeDescription: "A low-beamed stone shop hung with heavy iron meat hooks, dried garlic braids, and clusters of rowan berries framing the lintel.",
+        npcs: [
+          {
+            name: "Barnaby Gristle",
+            statTag: "Human, Commoner",
+            bio: "A barrel-chested, red-faced butcher with thick forearms and a surprisingly gentle voice. Barnaby refuses to buy livestock that has grazed near the Enchanted Wood, swearing their meat turns grey and sour."
+          }
+        ],
+        specialFeature: null,
+        hookType: "Plot Hook",
+        hookText: "Lately, sheep from outlying pastures have been found drained of blood with no wolf tracks nearby—only strange, silver-furred snags caught on the wooden fences.",
+        quickSummary: "Butcher; refuses meat grazed near the wood; silver fur on fences."
+      },
+      {
+        id: 2,
+        name: "The Hearth & Crumb",
+        type: "Baker",
+        category: "core",
+        categoryLabel: "Core Village Establishment",
+        district: "Central Well Square",
+        tagline: "Warmest hearth in Oakhaven",
+        mapCoords: { x: 382, y: 248 },
+        placeDescription: "A timber-and-brick bakery whose ovens glow through frosted glass panes long before sunrise, filling the square with the scent of honey-oats and spiced seed-cakes.",
+        npcs: [
+          {
+            name: "Martha Bunce",
+            statTag: "Halfling, Commoner",
+            bio: "A brisk, flour-dusted matron with sharp eyes and a sharper tongue, serving as the unofficial center of village gossip."
+          },
+          {
+            name: "Pippin 'Pip' Bunce",
+            statTag: "Halfling, Apprentice",
+            bio: "Martha's nervous teenage nephew who swears he heard children singing nursery rhymes from inside the central well at midnight."
+          }
+        ],
+        specialFeature: {
+          title: "Gothic Folklore Detail",
+          text: "Martha secretly slips a pinch of dried silver-leaf into her morning loaves—an old folk remedy believed to keep fey glamour from clouding the mind."
+        },
+        hookType: "Gothic Folklore Hook",
+        hookText: "Pippin 'Pip' Bunce swears he heard children singing nursery rhymes from inside the moss-covered central well at midnight.",
+        quickSummary: "Bakers; silver-leaf in loaves; Pip hears singing from the well."
+      },
+      {
+        id: 3,
+        name: "The Anvil & Thorn",
+        type: "Blacksmith",
+        category: "core",
+        categoryLabel: "Core Village Establishment",
+        district: "Millstream Ford",
+        tagline: "Open-fronted stone forge",
+        mapCoords: { x: 432, y: 215 },
+        placeDescription: "A soot-blackened forge beside the rushing millstream, ringing all day with the steady clang of hammer on iron.",
+        npcs: [
+          {
+            name: "Torin Blackwood",
+            statTag: "Dwarf, Veteran",
+            bio: "A one-eyed, taciturn dwarf smith who settled in Oakhaven decades ago after leaving the northern mountain holds. Pragmatic and deeply superstitious about the trees."
+          }
+        ],
+        specialFeature: {
+          title: "Specialty Craft",
+          text: "Torin is the only craftsman in the valley skilled in working Cold Iron and melting down silver coins or family heirlooms to silver-plate weapons—essential for harming creatures of the Faraway Tree."
+        },
+        hookType: null,
+        hookText: null,
+        quickSummary: "Dwarf Smith; crafts Cold Iron and silver-plated weapons."
+      },
+      {
+        id: 4,
+        name: "The Bell & Bramble",
+        type: "Armourer",
+        category: "core",
+        categoryLabel: "Core Village Establishment",
+        district: "Adjacent to the Smithy",
+        tagline: "Workshop & Militia Depot",
+        mapCoords: { x: 452, y: 230 },
+        placeDescription: "A cramped workshop packed with boiled-leather jerkins, patched chainmail hauberks, studded shields, and racks of ash-wood spears.",
+        npcs: [
+          {
+            name: "Lady Beatrice 'Bea' Vance",
+            statTag: "Human, Knight",
+            bio: "A retired, scarred caravan guard who walks with a heavy limp. She drills the village watch every Sunday and sells reliable non-magical armor and shields."
+          }
+        ],
+        specialFeature: {
+          title: "Signature Quirk",
+          text: "Bea insists on riveting a small iron bell onto every breastplate collar or shield boss—so that if a wearer is dragged into the forest fog, the watch can hear where they went."
+        },
+        hookType: null,
+        hookText: null,
+        quickSummary: "Retired Knight Armourer; rivets warning bells onto armor/shields."
+      },
+      {
+        id: 5,
+        name: "The Amber Vial",
+        type: "Magic Shop & Apothecary",
+        category: "core",
+        categoryLabel: "Core Village Establishment",
+        district: "High Street",
+        tagline: "Crooked three-story Tudor townhouse",
+        mapCoords: { x: 332, y: 220 },
+        placeDescription: "A leaning medieval townhouse crammed with pickled curiosities, dried herbs, brass astrolabes, and dusty spell scrolls.",
+        npcs: [
+          {
+            name: "Master Eldrin Featherstone",
+            statTag: "Half-Elf, Mage",
+            bio: "An eccentric, velvet-robed scholar with spectacles perched on his nose and ink-stained fingers. He eagerly buys strange botanical samples and enchanted trinkets recovered from the wood."
+          }
+        ],
+        specialFeature: {
+          title: "Available Stock",
+          text: "Potions of Healing, Silver-Tallow Candles (suppress fey illusions within 15 ft.), Cold-Iron Lanterns, flasks of holy water, and 1st-to-2nd-level spell scrolls."
+        },
+        hookType: null,
+        hookText: null,
+        quickSummary: "Half-Elf Mage; stocks Silver-Tallow Candles, potions, scrolls."
+      },
+      {
+        id: 6,
+        name: "The Lantern & Trough",
+        type: "The Village Inn",
+        category: "core",
+        categoryLabel: "Core Village Establishment",
+        district: "Crossroads on the South Road",
+        tagline: "Two-story coaching inn",
+        mapCoords: { x: 288, y: 272 },
+        placeDescription: "A sprawling timber inn with a slate roof, sagging oak beams, and a massive central hearth. Travelers bound for the coast or Malory Towers stop here before dark.",
+        npcs: [
+          {
+            name: "Godwin & Clara Miller",
+            statTag: "Humans, Commoners",
+            bio: "Godwin is a jovial, balding host who waters down the ale only slightly; Clara is a watchful, motherly innkeeper who keeps a loaded heavy crossbow behind the bar."
+          },
+          {
+            name: "Old Ned",
+            statTag: "Human, Scout — Regular",
+            bio: "A retired woodsman missing two fingers who drinks cider in the corner and knows every forgotten game trail up to the boundary ditch—though he refuses to step across it."
+          }
+        ],
+        specialFeature: null,
+        hookType: "Rumor Hub & Trail Guide",
+        hookText: "Old Ned knows every forgotten game trail leading up to the Blackthorn Boundary Ditch—though he flatly refuses to step across it.",
+        quickSummary: "Innkeepers; rumor hub; Old Ned knows trails to the ditch."
+      },
+      {
+        id: 7,
+        name: "The Sanctuary of the Pantheon",
+        type: "Temple to All Gods",
+        category: "core",
+        categoryLabel: "Core Village Establishment",
+        district: "Hillock Ridge",
+        tagline: "Circular whitewashed stone rotunda",
+        mapCoords: { x: 350, y: 152 },
+        placeDescription: "A circular stone temple standing on the highest rise in Oakhaven. Inside, twelve alcoves ring a central brazier—each housing a carved wooden icon dedicated to a different deity of the realm (light, harvest, hearth, death, knowledge, storms), symbolizing unity against the ancient pagan dark of the Enchanted Wood.",
+        npcs: [
+          {
+            name: "Brother Julian",
+            statTag: "Human, Priest",
+            bio: "A soft-spoken, silver-haired cleric in patched grey vestments who tends all twelve altars equally, offering healing, blessings, and sanctuary to any traveler."
+          },
+          {
+            name: "Sister Agnes",
+            statTag: "Tiefling, Acolyte",
+            bio: "A quiet, devout orphan raised at the temple who carefully transcribes the strange, shared nightmares experienced by villagers whenever the moon nears full."
+          }
+        ],
+        specialFeature: {
+          title: "Temple Services & Records",
+          text: "Healing, blessings, sanctuary across twelve altars, plus Sister Agnes's written archive of recurring lunar nightmares."
+        },
+        hookType: "Lunar Nightmare Records",
+        hookText: "Sister Agnes carefully transcribes the strange, shared nightmares experienced by villagers whenever the moon nears full.",
+        quickSummary: "Temple to All Gods; healing & lunar nightmare records."
+      },
+      {
+        id: 8,
+        name: "Oakhaven Hall",
+        type: "The Manor House",
+        category: "core",
+        categoryLabel: "Core Village Establishment",
+        district: "North Ridge",
+        tagline: "Ivy-choked stone manor behind wrought-iron gates",
+        mapCoords: { x: 235, y: 102 },
+        placeDescription: "A weathered stone manor house overlooking the valley from a terraced ridge, guarded by rusted iron gates and a pair of watchful mastiffs.",
+        npcs: [
+          {
+            name: "Lord Alistair Blackmore",
+            statTag: "Human, Noble",
+            bio: "A gaunt, aristocratic widower dressed in perpetual mourning black. Ever since his young wife vanished near the Enchanted Wood ten years ago, he has grown increasingly reclusive, taxing the village to fund private expeditions into the trees."
+          },
+          {
+            name: "Mr. Graves",
+            statTag: "Human, Spy — Steward",
+            bio: "A gaunt, impeccably polite majordomo who manages village disputes, collects rents, and secretly reports to the hidden society at Malory Towers."
+          }
+        ],
+        specialFeature: null,
+        hookType: "Secret Allegiance",
+        hookText: "Lord Blackmore taxes the village to fund private expeditions after his wife's disappearance ten years ago, while his steward Mr. Graves secretly reports to the hidden society at Malory Towers.",
+        quickSummary: "Grieving Noble; Mr. Graves reports secretly to Malory Towers."
+      },
+      {
+        id: 9,
+        name: "The Salt-Hook Wharf & Fishmonger",
+        type: "Wharf & Smokehouse",
+        category: "wharf",
+        categoryLabel: "Coastal Wharf & Fishing",
+        district: "Tidal Creek Mouth",
+        tagline: "Tarred pilings, salting vats & smokehouse",
+        mapCoords: { x: 312, y: 356 },
+        placeDescription: "Tarred timber pilings jutting into a fog-shrouded tidal creek where the river meets the sea, flanked by stone salting-vats, drying racks of herring, and a weathered smokehouse.",
+        npcs: [
+          {
+            name: "Captain Silas Crabbe",
+            statTag: "Human, Veteran",
+            bio: "A weathered, salt-bearded former coastal trader with a gimpy leg and a long spyglass. He oversees Oakhaven's small fleet of clinker-built fishing smacks and ferries cargo along the coast toward Malory Towers."
+          }
+        ],
+        specialFeature: null,
+        hookType: "Gothic Hook",
+        hookText: "Fishermen have been hauling up pale, blind eels and knotted blackthorn roots in their nets near the marsh inlets—and swear they sometimes hear a school bell ringing beneath the tide.",
+        quickSummary: "Wharf & smokehouse; blind eels, blackthorn roots & sunken bell."
+      },
+      {
+        id: 10,
+        name: "The Rope & Pitch Chandlery",
+        type: "Shipwright & Rope-Walk",
+        category: "wharf",
+        categoryLabel: "Coastal Wharf & Fishing",
+        district: "Shingle Bank",
+        tagline: "Rope-walk shed & boat slipway",
+        mapCoords: { x: 365, y: 378 },
+        placeDescription: "A long, low timber shed along the shingle bank where hemp fibers are twisted into thick hawsers, paired with a small slipway for patching hulls and caulking seams with pine pitch.",
+        npcs: [
+          {
+            name: "Maren Tidewater",
+            statTag: "Half-Elf, Commoner",
+            bio: "A quiet, grease-stained boatwright who sells grappling hooks, hempen rope, tarred canvas, lanterns, and small rowboats."
+          }
+        ],
+        specialFeature: {
+          title: "Available Gear",
+          text: "Grappling hooks, hempen rope, tarred canvas, lanterns, and small rowboats."
+        },
+        hookType: "Plot Hook",
+        hookText: "Maren is missing three coils of silver-threaded mooring line—stolen from her locked shed on the night the last Malory Towers pupil vanished into the marshes.",
+        quickSummary: "Shipwright/rope-walk; silver-threaded mooring line stolen."
+      },
+      {
+        id: 11,
+        name: "The Brine-Pan & Saltworks",
+        type: "Saltworks",
+        category: "wharf",
+        categoryLabel: "Coastal Wharf & Fishing",
+        district: "South Salt Flats",
+        tagline: "Evaporation pans & peat-fired boiling houses",
+        mapCoords: { x: 432, y: 392 },
+        placeDescription: "Shallow stone evaporation pans and peat-fired boiling houses on the salt flats just south of the wharf, producing coarse sea salt essential for preserving Oakhaven's fish and butchered meats.",
+        npcs: [
+          {
+            name: "Old Hobb & Fenna Salt",
+            statTag: "Humans, Commoners",
+            bio: "A hunched, coughing salt-boiler and his sharp-eyed granddaughter."
+          }
+        ],
+        specialFeature: {
+          title: "Folk Ward — Blessed Pan-Salt",
+          text: "Because salt is a classic folk ward against fey glamour and spirits, villagers quietly buy pocket-pouches of 'blessed pan-salt' from Fenna."
+        },
+        hookType: null,
+        hookText: null,
+        quickSummary: "Saltworks; sells 'blessed pan-salt' warded against fey glamour."
+      },
+      {
+        id: 12,
+        name: "The Millstone & Sluice",
+        type: "Watermill & Granary",
+        category: "craft",
+        categoryLabel: "Medieval Village Enterprise",
+        district: "River Bend",
+        tagline: "Stone watermill & guarded granary",
+        mapCoords: { x: 482, y: 256 },
+        placeDescription: "A stone watermill straddling the fast-flowing river between the forest edge and the wharf, its great mossy wheel groaning day and night as it grinds grain from Cherry Tree Farm and neighboring holdings.",
+        npcs: [
+          {
+            name: "Walter Grist",
+            statTag: "Human, Commoner",
+            bio: "A flour-coated, hard-of-hearing miller who keeps two fierce mastiffs to guard the granary from river rats and woodland scavengers."
+          }
+        ],
+        specialFeature: null,
+        hookType: "Plot Hook",
+        hookText: "Walter recently found thick, tangled roots wedged in the millwheel's paddles—roots that bled dark sap when hacked free with an axe.",
+        quickSummary: "Watermill; bleeding roots wedged in the millwheel paddles."
+      },
+      {
+        id: 13,
+        name: "The Bark & Hide Tannery",
+        type: "Tannery & Trapper",
+        category: "craft",
+        categoryLabel: "Medieval Village Enterprise",
+        district: "Downwind River Bank",
+        tagline: "Oak-bark vats, lime pits & curing lofts",
+        mapCoords: { x: 446, y: 306 },
+        placeDescription: "Set downwind at the edge of town near the river bend due to the pungent smell of oak-bark vats, lime pits, and curing hides.",
+        npcs: [
+          {
+            name: "Gideon Pell",
+            statTag: "Human, Scout",
+            bio: "A gaunt, taciturn tanner and trapper who buys pelts from local hunters and crafts heavy oiled cloaks, leather boots, and saddlebags."
+          }
+        ],
+        specialFeature: {
+          title: "Leatherwork & Outfitting",
+          text: "Buys pelts from local hunters and crafts heavy oiled cloaks, leather boots, and saddlebags."
+        },
+        hookType: "Gothic Hook",
+        hookText: "Gideon has a locked back room containing the pelt of an unnaturally large, silver-furred wolf-like creature found half-drowned in the marsh reedbeds years ago.",
+        quickSummary: "Tannery/trapper; keeps a large silver-furred pelt from the marsh."
+      },
+      {
+        id: 14,
+        name: "The Cooper & Wheelwright",
+        type: "Casks & Carts",
+        category: "craft",
+        categoryLabel: "Medieval Village Enterprise",
+        district: "Timber Yard",
+        tagline: "Cask makers & cartwrights",
+        mapCoords: { x: 315, y: 254 },
+        placeDescription: "A busy timber yard stacked with seasoned oak staves, iron barrel hoops, and spoked cartwheels, smelling of fresh wood shavings.",
+        npcs: [
+          {
+            name: "Tobias Hooper",
+            statTag: "Dwarf, Commoner",
+            bio: "Torin Blackwood's cousin, who builds salted-fish casks for the wharf, cider barrels for Cherry Tree Farm, and maintains the sturdy carts that make the four-hour run to Malory Towers."
+          }
+        ],
+        specialFeature: null,
+        hookType: "Plot Hook",
+        hookText: "Tobias repairs the school supply cart every fortnight and can tell the party which driver last made the cliff-road run—and what strange passengers rode back.",
+        quickSummary: "Casks & carts; maintains carts on the 4-hour Malory Towers road."
+      },
+      {
+        id: 15,
+        name: "The Bell-Wether Stables & Livery",
+        type: "Stables & Livery",
+        category: "craft",
+        categoryLabel: "Medieval Village Enterprise",
+        district: "Beside The Lantern & Trough",
+        tagline: "Draft horses, mules & carts",
+        mapCoords: { x: 262, y: 258 },
+        placeDescription: "A stout timber stable-yard beside the village inn, housing draft horses, pack mules, and covered carrier carts for the coastal road.",
+        npcs: [
+          {
+            name: "Nell Bridle",
+            statTag: "Human, Commoner",
+            bio: "A brisk, no-nonsense stablemistress who rents horses, mules, and carts to travelers—though her horses flatly refuse to step within a hundred paces of the Enchanted Wood's boundary ditch."
+          }
+        ],
+        specialFeature: {
+          title: "Mount & Transport Rentals",
+          text: "Rents draft horses, pack mules, and covered carrier carts for the coastal road."
+        },
+        hookType: "Animal Instinct Warning",
+        hookText: "Nell's horses flatly refuse to step within a hundred paces of the Enchanted Wood's blackthorn boundary ditch.",
+        quickSummary: "Stables/livery; horses spook near the Enchanted Wood boundary."
+      },
+      {
+        id: 16,
+        name: "The Weaver & Dyer's Loft",
+        type: "Weavers & Tailors",
+        category: "craft",
+        categoryLabel: "Medieval Village Enterprise",
+        district: "Upper River Lane",
+        tagline: "Looms, dye vats & uniform tailoring",
+        mapCoords: { x: 405, y: 185 },
+        placeDescription: "An upper-story timber workshop overlooking the river, hung with skeins of wool dyed in deep indigo, madder red, and bog-myrtle green.",
+        npcs: [
+          {
+            name: "Agnes & Maeve Spindle",
+            statTag: "Humans, Commoners",
+            bio: "Twin elderly sisters who spin wool from Cherry Tree Farm and weave heavy weatherproof cloaks and Malory Towers school uniforms."
+          }
+        ],
+        specialFeature: null,
+        hookType: "Gothic Hook",
+        hookText: "The sisters weave tiny protective knots into the hems of every Malory Towers cloak—and noticed that the cloaks recovered from the edge of the marshes had those knots neatly cut out.",
+        quickSummary: "Weavers/dyers; protective knots cut from marsh-found cloaks."
+      },
+      {
+        id: 17,
+        name: "Cherry Tree Farm",
+        type: "Working Homestead & Druid Hub",
+        category: "outlying",
+        categoryLabel: "Surrounding Location",
+        district: "20 Minutes East of Oakhaven • Bordering Blackthorn Ditch",
+        tagline: "Gnarled cherry orchards & rolling sheep pastures",
+        mapCoords: { x: 658, y: 278 },
+        placeDescription: "A walled medieval farmstead surrounded by gnarled, ancient cherry orchards and rolling sheep pastures just a stone's throw from the boundary ditch of the Enchanted Wood.",
+        npcs: [
+          {
+            name: "Thomas & Edith Appleby",
+            statTag: "Humans, Commoners",
+            bio: "Hardworking farmers who supply Oakhaven with cider, cheese, wool, and fruit. This autumn, their harvest has soured—cherries withered on the bough, and apples split open with black cores."
+          },
+          {
+            name: "Tammylan the Wild Man",
+            statTag: "Fey-Touched Human, Druid",
+            bio: "An antler-crowned, moss-clad Druid ally dwelling in a hillside cave/stone bothy near the orchard. He knows animal whistles, woodland lore, and how to read marsh and root sign."
+          },
+          {
+            name: "The Missing Children (Jo, Bessie, and Fanny)",
+            statTag: "Missing Persons Thread",
+            bio: "The three children who vanished into the Enchanted Wood via the Faraway Tree while gathering blackberries, leaving behind a dropped wicker basket and three humming silver acorns."
+          }
+        ],
+        specialFeature: {
+          title: "Blighted Harvest & Clues",
+          text: "Cherries withered on the bough, apples split open with black cores, and a dropped wicker basket containing three humming silver acorns."
+        },
+        hookType: "Disappearance Thread #1 — The Faraway Tree",
+        hookText: "Jo, Bessie, and Fanny vanished into the Enchanted Wood via the Faraway Tree while gathering blackberries, leaving behind a dropped wicker basket and three humming silver acorns.",
+        quickSummary: "Blighted orchard; Tammylan Druid ally; missing children's silver acorns."
+      },
+      {
+        id: 18,
+        name: "Malory Towers",
+        type: "Abbey Boarding School & Marsh Mystery",
+        category: "outlying",
+        categoryLabel: "Surrounding Location",
+        district: "4-Hour Cart Journey South-West • Jagged Coastal Cliffs",
+        tagline: "Forbidding medieval abbey atop jagged sea cliffs",
+        mapCoords: { x: 58, y: 442 },
+        placeDescription: "A forbidding, windswept medieval abbey converted into a boarding school atop jagged sea cliffs four hours by horse-drawn cart along the coastal road (or reachable along the coast/marshes). Pupils have been disappearing at regular intervals after walking out into the surrounding marshes and vanishing into a hidden root system.",
+        npcs: [
+          {
+            name: "Lady Gwendolyn Grayling",
+            statTag: "Human, Archmage/Noble",
+            bio: "Stern, silver-haired Headmistress and secret leader of the Keepers of the Cliff-Gate, an ancient order trying to hold back the magic of the Faraway Tree."
+          },
+          {
+            name: "Mam'zelle Rougier",
+            statTag: "Human, Commoner",
+            bio: "A dramatic language and etiquette mistress completely oblivious to the occult—offering classic Blyton levity."
+          },
+          {
+            name: "Master Craven",
+            statTag: "Human, Warlock/Mage",
+            bio: "A pale, soft-spoken new Latin and natural philosophy tutor who recently arrived from the capital—and asked questions about 'the ladder above the clouds' before the vanishings escalated."
+          }
+        ],
+        specialFeature: {
+          title: "Secret Order: Keepers of the Cliff-Gate",
+          text: "An ancient order led secretly by Headmistress Lady Gwendolyn Grayling, trying to hold back the encroaching magic of the Faraway Tree."
+        },
+        hookType: "Disappearance Thread #2 — Hidden Marsh Roots",
+        hookText: "Pupils have been disappearing at regular intervals after walking out into the surrounding marshes and vanishing into a hidden root system—escalating right after Master Craven arrived asking about 'the ladder above the clouds.'",
+        quickSummary: "Cliffside abbey school; Keepers of the Cliff-Gate; Master Craven & marsh vanishings."
+      }
+    ];
+
+    // Application State
+    let activeCategory = 'all';
+    let searchQuery = '';
+    let activeView = 'cards'; // 'cards' | 'table'
+    let activeModalId = null;
+    let visitedSet = new Set();
+
+    // Load visited tracking from localStorage safely
+    try {
+      const saved = localStorage.getItem('withered_wood_visited');
+      if (saved) {
+        visitedSet = new Set(JSON.parse(saved));
+      }
+    } catch (e) {
+      console.warn('Could not read localStorage:', e);
+    }
+
+    function saveVisited() {
+      try {
+        localStorage.setItem('withered_wood_visited', JSON.stringify([...visitedSet]));
+      } catch (e) {
+        console.warn('Could not save to localStorage:', e);
+      }
+      updateVisitedBadge();
+    }
+
+    function updateVisitedBadge() {
+      const badgeText = document.getElementById('visitedCountText');
+      if (badgeText) {
+        badgeText.textContent = `${visitedSet.size} / ${GAZETTEER_DATA.length} Visited`;
+      }
+    }
+
+    // Filter Logic
+    function getFilteredLocations() {
+      return GAZETTEER_DATA.filter((loc) => {
+        const matchesCat = activeCategory === 'all' || loc.category === activeCategory;
+        if (!matchesCat) return false;
+
+        if (!searchQuery.trim()) return true;
+        const q = searchQuery.toLowerCase();
+
+        const npcText = loc.npcs
+          .map((n) => `${n.name} ${n.statTag} ${n.bio}`)
+          .join(' ')
+          .toLowerCase();
+        const specialText = loc.specialFeature
+          ? `${loc.specialFeature.title} ${loc.specialFeature.text}`.toLowerCase()
+          : '';
+        const hookText = `${loc.hookType || ''} ${loc.hookText || ''}`.toLowerCase();
+
+        return (
+          loc.name.toLowerCase().includes(q) ||
+          loc.type.toLowerCase().includes(q) ||
+          loc.district.toLowerCase().includes(q) ||
+          loc.tagline.toLowerCase().includes(q) ||
+          loc.placeDescription.toLowerCase().includes(q) ||
+          npcText.includes(q) ||
+          specialText.includes(q) ||
+          hookText.includes(q)
+        );
+      });
+    }
+
+    // Category Badge Styling Helper
+    function getCategoryColors(cat) {
+      switch (cat) {
+        case 'core':
+          return {
+            pinFill: '#c89d54',
+            pinText: '#111412',
+            badgeBg: 'bg-brass/15 text-brass border-brass/35'
+          };
+        case 'wharf':
+          return {
+            pinFill: '#8faab8',
+            pinText: '#111412',
+            badgeBg: 'bg-moonlit/15 text-moonlit border-moonlit/35'
+          };
+        case 'craft':
+          return {
+            pinFill: '#9db89a',
+            pinText: '#111412',
+            badgeBg: 'bg-emerald-900/40 text-emerald-300 border-emerald-700/40'
+          };
+        case 'outlying':
+          return {
+            pinFill: '#c95151',
+            pinText: '#ece6d8',
+            badgeBg: 'bg-crimson/20 text-crimson-light border-crimson/45'
+          };
+        default:
+          return {
+            pinFill: '#c89d54',
+            pinText: '#111412',
+            badgeBg: 'bg-forest-700 text-sage border-forest-600'
+          };
+      }
+    }
+
+    // Render Interactive SVG Map Pins
+    function renderMapPins(filteredIds) {
+      const pinsLayer = document.getElementById('mapPinsLayer');
+      if (!pinsLayer) return;
+
+      const filteredSet = new Set(filteredIds);
+      const isFiltering = activeCategory !== 'all' || searchQuery.trim().length > 0;
+
+      pinsLayer.innerHTML = GAZETTEER_DATA.map((loc) => {
+        const colors = getCategoryColors(loc.category);
+        const isMatch = filteredSet.has(loc.id);
+        const isVisited = visitedSet.has(loc.id);
+        const opacity = isFiltering && !isMatch ? '0.25' : '1';
+        const highlightClass = isFiltering && isMatch ? 'map-pin-highlight' : '';
+
+        // Label placement adjustments for outlying landmarks so text stays crisp
+        let labelY = loc.mapCoords.y - 16;
+        let labelText = '';
+        if (loc.id === 17) {
+          labelText = '17. CHERRY TREE FARM';
+          labelY = loc.mapCoords.y + 26;
+        } else if (loc.id === 18) {
+          labelText = '18. MALORY TOWERS';
+          labelY = loc.mapCoords.y - 18;
+        }
+
+        return `
+          <g
+            class="map-pin-group ${highlightClass}"
+            data-id="${loc.id}"
+            opacity="${opacity}"
+            tabindex="0"
+            role="button"
+            aria-label="Open ${loc.name}"
+          >
+            <circle class="pin-ring" cx="${loc.mapCoords.x}" cy="${loc.mapCoords.y}" r="14" fill="${colors.pinFill}" fill-opacity="0.22" />
+            <circle
+              class="pin-core"
+              cx="${loc.mapCoords.x}"
+              cy="${loc.mapCoords.y}"
+              r="10.5"
+              fill="${isVisited ? '#365944' : colors.pinFill}"
+              stroke="${isVisited ? '#9be0b5' : '#111412'}"
+              stroke-width="2"
+            />
+            <text
+              x="${loc.mapCoords.x}"
+              y="${loc.mapCoords.y + 3.5}"
+              fill="${isVisited ? '#ece6d8' : colors.pinText}"
+              font-family="Inter, sans-serif"
+              font-size="9.5"
+              font-weight="800"
+              text-anchor="middle"
+            >${loc.id}</text>
+            ${
+              labelText
+                ? `<text
+                    x="${loc.mapCoords.x}"
+                    y="${labelY}"
+                    fill="#ece6d8"
+                    font-family="Cinzel, serif"
+                    font-size="10.5"
+                    font-weight="700"
+                    text-anchor="middle"
+                    letter-spacing="0.8"
+                  >${labelText}</text>`
+                : ''
+            }
+          </g>
+        `;
+      }).join('');
+
+      // Attach click & keyboard listeners to pins
+      pinsLayer.querySelectorAll('.map-pin-group').forEach((pin) => {
+        pin.addEventListener('click', () => {
+          const id = Number(pin.getAttribute('data-id'));
+          openLocationModal(id);
+        });
+        pin.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            const id = Number(pin.getAttribute('data-id'));
+            openLocationModal(id);
+          }
+        });
+      });
+    }
+
+    // Render Location Cards Grid
+    function renderCards(locations) {
+      const grid = document.getElementById('locationsGrid');
+      const emptyState = document.getElementById('emptyState');
+      const resultsHeading = document.getElementById('resultsHeading');
+      const resetBtn = document.getElementById('resetFiltersBtn');
+
+      const isFiltered = activeCategory !== 'all' || searchQuery.trim() !== '';
+      resetBtn.classList.toggle('hidden', !isFiltered);
+
+      resultsHeading.textContent = isFiltered
+        ? `Showing ${locations.length} of ${GAZETTEER_DATA.length} Locations`
+        : `Showing All ${GAZETTEER_DATA.length} Locations & Enterprises`;
+
+      if (locations.length === 0) {
+        grid.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+
+      grid.innerHTML = locations.map((loc) => {
+        const colors = getCategoryColors(loc.category);
+        const isVisited = visitedSet.has(loc.id);
+        const primaryNpcNames = loc.npcs.map((n) => n.name).join(' • ');
+
+        return `
+          <article
+            data-id="${loc.id}"
+            tabindex="0"
+            role="button"
+            aria-label="Inspect ${loc.name}"
+            class="location-card group relative flex flex-col justify-between bg-forest-800 hover:bg-forest-700/70 active:scale-[0.99] border ${
+              isVisited ? 'border-emerald-700/60' : 'border-forest-700 hover:border-brass/60'
+            } rounded-2xl p-4 cursor-pointer transition shadow-md"
+          >
+            <div>
+              <!-- Top Meta Row -->
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="inline-flex items-center justify-center w-6 h-6 rounded-lg text-xs font-bold bg-forest-900 text-brass border border-forest-600 shrink-0">
+                    ${loc.id}
+                  </span>
+                  <span class="px-2 py-0.5 rounded-md text-[10px] font-semibold uppercase tracking-wider border ${colors.badgeBg} truncate">
+                    ${loc.type}
+                  </span>
+                </div>
+
+                ${
+                  isVisited
+                    ? `<span class="shrink-0 inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-300 bg-emerald-950/80 border border-emerald-700/50 px-2 py-0.5 rounded-full">
+                        ✓ Visited
+                      </span>`
+                    : `<span class="shrink-0 text-[11px] text-sage/70 group-hover:text-brass transition">
+                        Tap →
+                      </span>`
+                }
+              </div>
+
+              <!-- Title & District -->
+              <h3 class="font-serif text-base sm:text-lg font-bold text-parchment group-hover:text-brass-light transition leading-snug">
+                ${loc.name}
+              </h3>
+              <p class="text-xs text-sage mt-0.5">
+                ${loc.district}
+              </p>
+
+              <!-- Sensory Tagline -->
+              <p class="text-xs italic text-parchment/75 mt-2 border-l-2 border-brass/50 pl-2.5">
+                “${loc.tagline}”
+              </p>
+            </div>
+
+            <!-- Footer NPC & Hook Indicator -->
+            <div class="mt-3.5 pt-3 border-t border-forest-700/70 flex items-center justify-between gap-2 text-xs">
+              <div class="truncate text-parchment/90 font-medium">
+                <span class="text-sage font-normal">NPC:</span> ${primaryNpcNames}
+              </div>
+
+              ${
+                loc.hookText
+                  ? `<span class="shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-crimson-dark/80 border border-crimson/50 text-crimson-light text-[10px] font-semibold uppercase tracking-wide">
+                      Hook
+                    </span>`
+                  : `<span class="shrink-0 inline-flex items-center px-2 py-0.5 rounded-md bg-forest-900 border border-forest-700 text-moonlit text-[10px] font-medium">
+                      Craft/Gear
+                    </span>`
+              }
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      // Card click handlers
+      grid.querySelectorAll('.location-card').forEach((card) => {
+        card.addEventListener('click', () => {
+          openLocationModal(Number(card.getAttribute('data-id')));
+        });
+        card.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            openLocationModal(Number(card.getAttribute('data-id')));
+          }
+        });
+      });
+    }
+
+    // Render Master Quick-Reference Table
+    function renderQuickTable(locations) {
+      const tbody = document.getElementById('quickTableBody');
+      if (!tbody) return;
+
+      tbody.innerHTML = locations.map((loc) => {
+        const isVisited = visitedSet.has(loc.id);
+        const npcNames = loc.npcs.map((n) => n.name).join(', ');
+        return `
+          <tr
+            data-id="${loc.id}"
+            class="table-row-item hover:bg-forest-700/50 active:bg-forest-700 cursor-pointer transition"
+          >
+            <td class="py-3 px-3.5 font-semibold text-parchment align-top">
+              <div class="flex items-start gap-1.5">
+                <span class="text-brass font-mono text-xs">${loc.id}.</span>
+                <div>
+                  <span>${loc.name}</span>
+                  ${isVisited ? '<span class="ml-1.5 text-[10px] text-emerald-400 font-normal">✓</span>' : ''}
+                  <div class="text-[11px] font-normal text-sage mt-0.5">${loc.district}</div>
+                </div>
+              </div>
+            </td>
+            <td class="py-3 px-3 text-parchment/90 align-top">
+              ${npcNames}
+            </td>
+            <td class="py-3 px-3.5 text-sage align-top leading-snug">
+              ${loc.quickSummary}
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      tbody.querySelectorAll('.table-row-item').forEach((row) => {
+        row.addEventListener('click', () => {
+          openLocationModal(Number(row.getAttribute('data-id')));
+        });
+      });
+    }
+
+    // Open Slide-Up Detail Modal for a Location
+    function openLocationModal(id) {
+      const loc = GAZETTEER_DATA.find((item) => item.id === id);
+      if (!loc) return;
+
+      activeModalId = id;
+      const modal = document.getElementById('detailModal');
+      document.getElementById('modalNumberBadge').textContent = `#${loc.id}`;
+      document.getElementById('modalCategoryBadge').textContent = loc.categoryLabel;
+      document.getElementById('modalDistrict').textContent = loc.district;
+      document.getElementById('modalTitle').textContent = loc.name;
+      document.getElementById('modalSubtitle').textContent = `${loc.type}  •  ${loc.tagline}`;
+
+      const modalBody = document.getElementById('modalBody');
+
+      // Build NPC Cards HTML
+      const npcsHtml = loc.npcs
+        .map(
+          (npc) => `
+          <div class="bg-forest-900/90 border border-forest-700 rounded-xl p-3.5 space-y-1.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="font-serif font-bold text-parchment text-sm sm:text-base">${npc.name}</span>
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-brass/15 text-brass border border-brass/35">
+                ${npc.statTag}
+              </span>
+            </div>
+            <p class="text-xs sm:text-sm text-parchment/85 leading-relaxed">
+              ${npc.bio}
+            </p>
+          </div>
+        `
+        )
+        .join('');
+
+      // Special Feature / Stock / Quirk HTML
+      const specialHtml = loc.specialFeature
+        ? `
+          <div class="bg-forest-800 border border-moonlit/40 rounded-xl p-3.5 space-y-1">
+            <div class="flex items-center gap-1.5 text-xs font-serif font-bold uppercase tracking-wider text-moonlit">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
+              </svg>
+              ${loc.specialFeature.title}
+            </div>
+            <p class="text-xs sm:text-sm text-parchment/90 leading-relaxed">
+              ${loc.specialFeature.text}
+            </p>
+          </div>
+        `
+        : '';
+
+      // Plot / Gothic Hook HTML
+      const hookHtml = loc.hookText
+        ? `
+          <div class="bg-crimson-dark/55 border border-crimson/60 rounded-xl p-3.5 space-y-1 hook-glow">
+            <div class="flex items-center gap-1.5 text-xs font-serif font-bold uppercase tracking-wider text-crimson-light">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+              </svg>
+              ${loc.hookType}
+            </div>
+            <p class="text-xs sm:text-sm text-parchment leading-relaxed">
+              ${loc.hookText}
+            </p>
+          </div>
+        `
+        : '';
+
+      modalBody.innerHTML = `
+        <div class="space-y-1.5">
+          <h4 class="text-xs font-serif font-bold uppercase tracking-wider text-sage">The Place &amp; Atmosphere</h4>
+          <p class="text-sm text-parchment/95 bg-forest-800/70 border border-forest-700/80 rounded-xl p-3.5 leading-relaxed">
+            ${loc.placeDescription}
+          </p>
+        </div>
+
+        <div class="space-y-2">
+          <h4 class="text-xs font-serif font-bold uppercase tracking-wider text-sage">Key Inhabitants &amp; Stat Roles</h4>
+          <div class="space-y-2.5">
+            ${npcsHtml}
+          </div>
+        </div>
+
+        ${specialHtml}
+        ${hookHtml}
+      `;
+
+      updateModalVisitedButton(id);
+      modalBody.scrollTop = 0;
+      modal.classList.remove('hidden-modal');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function updateModalVisitedButton(id) {
+      const btn = document.getElementById('modalVisitedToggle');
+      const isVisited = visitedSet.has(id);
+      if (isVisited) {
+        btn.className =
+          'flex-1 flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl font-semibold text-xs sm:text-sm border bg-emerald-950 border-emerald-600 text-emerald-300 transition';
+        btn.innerHTML = `<span>✓ Party Has Visited (Tap to Undo)</span>`;
+      } else {
+        btn.className =
+          'flex-1 flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl font-semibold text-xs sm:text-sm border bg-forest-800 hover:bg-forest-700 border-brass/50 text-brass transition';
+        btn.innerHTML = `<span>Mark as Visited by Party</span>`;
+      }
+    }
+
+    function closeLocationModal() {
+      const modal = document.getElementById('detailModal');
+      modal.classList.add('hidden-modal');
+      document.body.style.overflow = '';
+      activeModalId = null;
+    }
+
+    // Master Render Orchestrator
+    function refreshUI() {
+      const filtered = getFilteredLocations();
+      renderMapPins(filtered.map((l) => l.id));
+      renderCards(filtered);
+      renderQuickTable(filtered);
+      updateVisitedBadge();
+    }
+
+    // Initialize Interactive Event Listeners
+    document.addEventListener('DOMContentLoaded', () => {
+      // Overview Accordion Toggle
+      const overviewToggle = document.getElementById('overviewToggle');
+      const overviewBody = document.getElementById('overviewBody');
+      const overviewChevron = document.getElementById('overviewChevron');
+      overviewToggle.addEventListener('click', () => {
+        const isHidden = overviewBody.classList.toggle('hidden');
+        overviewToggle.setAttribute('aria-expanded', String(!isHidden));
+        overviewChevron.classList.toggle('rotate-180', !isHidden);
+      });
+
+      // Map Visibility Toggle
+      const toggleMapBtn = document.getElementById('toggleMapBtn');
+      const mapWrapper = document.getElementById('mapWrapper');
+      toggleMapBtn.addEventListener('click', () => {
+        const isHidden = mapWrapper.classList.toggle('hidden');
+        toggleMapBtn.textContent = isHidden ? 'Show Map' : 'Hide Map';
+      });
+
+      // Search Input & Clear Button
+      const searchInput = document.getElementById('searchInput');
+      const clearSearchBtn = document.getElementById('clearSearchBtn');
+      searchInput.addEventListener('input', (e) => {
+        searchQuery = e.target.value;
+        clearSearchBtn.classList.toggle('hidden', searchQuery.length === 0);
+        refreshUI();
+      });
+      clearSearchBtn.addEventListener('click', () => {
+        searchQuery = '';
+        searchInput.value = '';
+        clearSearchBtn.classList.add('hidden');
+        refreshUI();
+      });
+
+      // Category Pills
+      document.querySelectorAll('.cat-pill').forEach((pill) => {
+        pill.addEventListener('click', () => {
+          activeCategory = pill.getAttribute('data-cat');
+          document.querySelectorAll('.cat-pill').forEach((p) => {
+            const isSelected = p === pill;
+            p.className = isSelected
+              ? 'cat-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-parchment text-forest-950 transition'
+              : 'cat-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-medium bg-forest-800 text-sage border border-forest-700 hover:border-brass/60 transition';
+          });
+          refreshUI();
+        });
+      });
+
+      // Reset Filters Button
+      document.getElementById('resetFiltersBtn').addEventListener('click', () => {
+        activeCategory = 'all';
+        searchQuery = '';
+        searchInput.value = '';
+        clearSearchBtn.classList.add('hidden');
+        document.querySelectorAll('.cat-pill').forEach((p) => {
+          const isAll = p.getAttribute('data-cat') === 'all';
+          p.className = isAll
+            ? 'cat-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-parchment text-forest-950 transition'
+            : 'cat-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-medium bg-forest-800 text-sage border border-forest-700 hover:border-brass/60 transition';
+        });
+        refreshUI();
+      });
+
+      // View Mode Switcher (Cards & Map vs Quick Table)
+      document.querySelectorAll('.view-tab').forEach((tab) => {
+        tab.addEventListener('click', () => {
+          activeView = tab.getAttribute('data-view');
+          document.querySelectorAll('.view-tab').forEach((t) => {
+            const selected = t === tab;
+            t.className = selected
+              ? 'view-tab px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-brass text-forest-950 transition'
+              : 'view-tab px-2.5 py-1.5 rounded-lg text-xs font-semibold text-sage hover:text-parchment transition';
+          });
+
+          const cardsSec = document.getElementById('cardsViewSection');
+          const tableSec = document.getElementById('tableViewSection');
+          if (activeView === 'cards') {
+            cardsSec.classList.remove('hidden');
+            tableSec.classList.add('hidden');
+          } else {
+            cardsSec.classList.add('hidden');
+            tableSec.classList.remove('hidden');
+          }
+        });
+      });
+
+      // Modal Controls
+      document.getElementById('closeModalBtn').addEventListener('click', closeLocationModal);
+      document.getElementById('modalBackdrop').addEventListener('click', closeLocationModal);
+
+      document.getElementById('modalVisitedToggle').addEventListener('click', () => {
+        if (activeModalId === null) return;
+        if (visitedSet.has(activeModalId)) {
+          visitedSet.delete(activeModalId);
+        } else {
+          visitedSet.add(activeModalId);
+        }
+        saveVisited();
+        updateModalVisitedButton(activeModalId);
+        refreshUI();
+      });
+
+      document.getElementById('prevLocationBtn').addEventListener('click', () => {
+        if (activeModalId === null) return;
+        const prevId = activeModalId === 1 ? GAZETTEER_DATA.length : activeModalId - 1;
+        openLocationModal(prevId);
+      });
+
+      document.getElementById('nextLocationBtn').addEventListener('click', () => {
+        if (activeModalId === null) return;
+        const nextId = activeModalId === GAZETTEER_DATA.length ? 1 : activeModalId + 1;
+        openLocationModal(nextId);
+      });
+
+      // Escape key closes modal
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && activeModalId !== null) {
+          closeLocationModal();
+        }
+      });
+
+      // Initial render
+      refreshUI();
+    });
+  </script>
+</body>
+</html>
