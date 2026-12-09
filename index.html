@@ -1,0 +1,2564 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>The Withered Wood — Campaign Hub</title>
+  <style>
+    /* =========================================================================
+       1. THEME VARIABLES (DARK: MIDNIGHT LANTERN | LIGHT: AGED PARCHMENT)
+       ========================================================================= */
+    :root,
+    [data-theme="dark"] {
+      --bg-body: #0e1411;
+      --bg-header: rgba(11, 15, 13, 0.94);
+      --bg-card: #161d1a;
+      --bg-card-alt: #1b2420;
+      --bg-card-hover: #212c27;
+      --bg-input: #121815;
+      --border: #2a3630;
+      --border-strong: #3c4d44;
+      --text-main: #ece6d8;
+      --text-muted: #9eb0a5;
+      --text-dim: #73867b;
+      --accent: #d4a359;
+      --accent-bright: #e8bc74;
+      --accent-contrast: #121512;
+      --accent-soft: rgba(212, 163, 89, 0.14);
+      --hook-bg: rgba(158, 54, 54, 0.22);
+      --hook-border: rgba(196, 77, 77, 0.55);
+      --hook-text: #f09595;
+      --success-bg: rgba(46, 125, 82, 0.2);
+      --success-border: rgba(74, 175, 118, 0.5);
+      --success-text: #8de0b0;
+      --shadow-card: 0 6px 20px rgba(0, 0, 0, 0.38);
+      --shadow-modal: 0 22px 60px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(217, 160, 78, 0.22);
+      /* Elevated Popup Surface (Dark: Warm Slate-Parchment) */
+      --modal-backdrop: rgba(6, 10, 8, 0.58);
+      --modal-bg: linear-gradient(180deg, #2c3630 0%, #252e29 100%);
+      --modal-bar-bg: #2f3a34;
+      --modal-surface: #1f2823;
+      --modal-border: rgba(217, 160, 78, 0.55);
+      --modal-text: #f5f2e8;
+      /* Map SVG Colors */
+      --map-bg: #0c110e;
+      --map-land-inner: #1b241f;
+      --map-land-outer: #0c110e;
+      --map-sea: #112229;
+      --map-river: #1b3640;
+      --map-river-dash: #4b798a;
+      --map-wood: #0b140f;
+      --map-tree: #2c4033;
+      --map-road: #6b5e4a;
+      --map-ditch: #b84242;
+      --map-label: #9eb0a5;
+      --map-label-strong: #e8dcc4;
+      --map-fog: #9eb0a5;
+      --map-cliff: #1c2426;
+      --map-cliff-stroke: #566970;
+    }
+
+    [data-theme="light"] {
+      --bg-body: #f5efe2;
+      --bg-header: rgba(245, 239, 226, 0.95);
+      --bg-card: #fcf8ef;
+      --bg-card-alt: #efe6d4;
+      --bg-card-hover: #e7dcc6;
+      --bg-input: #ffffff;
+      --border: #d6c8ad;
+      --border-strong: #bba988;
+      --text-main: #1f241f;
+      --text-muted: #4b5950;
+      --text-dim: #6f7a72;
+      --accent: #9c5a21;
+      --accent-bright: #b86c29;
+      --accent-contrast: #ffffff;
+      --accent-soft: rgba(156, 90, 33, 0.12);
+      --hook-bg: rgba(168, 48, 48, 0.09);
+      --hook-border: rgba(168, 48, 48, 0.42);
+      --hook-text: #8f2424;
+      --success-bg: rgba(45, 106, 79, 0.12);
+      --success-border: rgba(45, 106, 79, 0.45);
+      --success-text: #21593f;
+      --shadow-card: 0 4px 14px rgba(56, 42, 22, 0.08);
+      --shadow-modal: 0 20px 55px rgba(31, 24, 15, 0.34);
+      /* Elevated Popup Surface (Light: Crisp Bright Ivory) */
+      --modal-backdrop: rgba(35, 28, 18, 0.45);
+      --modal-bg: #fffdf8;
+      --modal-bar-bg: #f7f0e1;
+      --modal-surface: #f4ecdc;
+      --modal-border: rgba(156, 90, 33, 0.5);
+      --modal-text: #1f241f;
+      /* Map SVG Colors (Field Guide Vellum) */
+      --map-bg: #e7dec9;
+      --map-land-inner: #f2ead8;
+      --map-land-outer: #dfd3ba;
+      --map-sea: #b8ced4;
+      --map-river: #9dbcc5;
+      --map-river-dash: #537c8a;
+      --map-wood: #c5d1c2;
+      --map-tree: #44614d;
+      --map-road: #9e8868;
+      --map-ditch: #a62b2b;
+      --map-label: #3a4f42;
+      --map-label-strong: #1f241f;
+      --map-fog: #ffffff;
+      --map-cliff: #bfb9ab;
+      --map-cliff-stroke: #6e685c;
+    }
+
+    /* =========================================================================
+       2. RESET & BASE TYPOGRAPHY
+       ========================================================================= */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-body);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      line-height: 1.5;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+    body { padding-bottom: 84px; }
+
+    h1, h2, h3, h4, .font-serif {
+      font-family: "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
+      margin: 0;
+      letter-spacing: 0.02em;
+    }
+    p { margin: 0; }
+    button, input { font-family: inherit; color: inherit; }
+    button { cursor: pointer; border: none; background: none; padding: 0; }
+
+    /* Player Mode hides all DM-only spoilers cleanly */
+    body.player-mode .dm-only { display: none !important; }
+    .hidden { display: none !important; }
+
+    /* =========================================================================
+       3. LAYOUT & HEADER
+       ========================================================================= */
+    .container {
+      width: 100%;
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 0 14px;
+    }
+
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--bg-header);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 14px;
+      max-width: 820px;
+      margin: 0 auto;
+    }
+    .brand {
+      min-width: 0;
+      flex: 1;
+    }
+    .brand-title {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .brand-sub {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .brand-sub strong { color: var(--accent); }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-main);
+      transition: background 0.18s, border-color 0.18s, transform 0.1s;
+    }
+    .icon-btn:hover { background: var(--bg-card-hover); border-color: var(--accent); }
+    .icon-btn:active { transform: scale(0.94); }
+
+    .mode-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 36px;
+      padding: 0 11px;
+      border-radius: 999px;
+      background: var(--bg-card);
+      border: 1px solid var(--accent);
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--text-main);
+      transition: background 0.18s;
+    }
+    .mode-pill:hover { background: var(--bg-card-hover); }
+    .mode-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 8px var(--accent);
+    }
+    body.player-mode .mode-dot {
+      background: #2e9e68;
+      box-shadow: 0 0 8px #2e9e68;
+    }
+
+    /* =========================================================================
+       4. TOP COLLAPSIBLE SUMMARY BANNER
+       ========================================================================= */
+    .summary-banner {
+      margin-top: 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 14px;
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+    }
+    .summary-header {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 14px;
+      text-align: left;
+    }
+    .summary-header:hover { background: var(--bg-card-hover); }
+    .summary-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+    .summary-sub {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+    .summary-body {
+      padding: 0 14px 13px;
+      border-top: 1px solid var(--border);
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-top: 10px;
+    }
+    .summary-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* =========================================================================
+       5. COMMON CARDS, BUTTONS, BADGES
+       ========================================================================= */
+    .main-content {
+      padding-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+    }
+    .card-pad { padding: 14px; }
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 14px;
+      border-radius: 10px;
+      background: var(--accent);
+      color: var(--accent-contrast);
+      font-size: 0.8rem;
+      font-weight: 700;
+      transition: opacity 0.15s, transform 0.1s;
+    }
+    .btn-primary:hover { opacity: 0.92; }
+    .btn-primary:active { transform: scale(0.97); }
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 13px;
+      border-radius: 10px;
+      background: var(--bg-card-alt);
+      border: 1px solid var(--border-strong);
+      color: var(--text-main);
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+    .btn-secondary:hover { border-color: var(--accent); }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+    }
+    .badge-accent { background: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent); }
+    .badge-hook { background: var(--hook-bg); color: var(--hook-text); border: 1px solid var(--hook-border); text-transform: uppercase; }
+    .badge-visited { background: var(--success-bg); color: var(--success-text); border: 1px solid var(--success-border); }
+
+    .hook-box {
+      background: var(--hook-bg);
+      border: 1px solid var(--hook-border);
+      border-radius: 12px;
+      padding: 11px 13px;
+      font-size: 0.82rem;
+    }
+    .hook-box-title {
+      font-family: "Palatino Linotype", Georgia, serif;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--hook-text);
+      margin-bottom: 4px;
+    }
+
+    /* =========================================================================
+       6. ISOLATED ZOOMABLE & PANNABLE MAP VIEWPORT
+       ========================================================================= */
+    .map-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      padding: 10px 14px;
+      background: var(--bg-card-alt);
+      border-bottom: 1px solid var(--border);
+      gap: 8px;
+    }
+    .auto-reset-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      color: var(--text-muted);
+      transition: border-color 0.18s, background 0.18s, color 0.18s;
+    }
+    .auto-reset-pill.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .auto-reset-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--text-dim);
+    }
+    .auto-reset-pill.active .auto-reset-dot {
+      background: var(--accent);
+      box-shadow: 0 0 6px var(--accent);
+    }
+    .map-viewport {
+      position: relative;
+      width: 100%;
+      height: 360px;
+      background: var(--map-bg);
+      overflow: hidden;
+      touch-action: none; /* CRITICAL: Isolates pinch & pan from page zoom/scroll */
+      user-select: none;
+      -webkit-user-select: none;
+      cursor: grab;
+    }
+    .map-viewport.dragging { cursor: grabbing; }
+    .map-viewport.fullscreen-map {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 60;
+      border-radius: 0;
+    }
+    .map-stage {
+      width: 100%;
+      height: 100%;
+      transform-origin: center center;
+      will-change: transform;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .map-stage.smooth-reset {
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #regionalMapSvg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Floating Map Controls */
+    .map-controls {
+      position: absolute;
+      right: 10px;
+      bottom: 10px;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .map-ctrl-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--bg-header);
+      border: 1px solid var(--border-strong);
+      color: var(--text-main);
+      font-size: 1rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+      backdrop-filter: blur(6px);
+    }
+    .map-ctrl-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .map-zoom-badge {
+      position: absolute;
+      left: 10px;
+      bottom: 10px;
+      z-index: 10;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: var(--bg-header);
+      border: 1px solid var(--border-strong);
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+    .map-hint {
+      position: absolute;
+      left: 10px;
+      top: 10px;
+      z-index: 10;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: var(--bg-header);
+      border: 1px solid var(--border);
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    /* Map SVG Animations */
+    @keyframes driftFog {
+      0% { transform: translateX(-24px); opacity: 0.22; }
+      50% { transform: translateX(24px); opacity: 0.45; }
+      100% { transform: translateX(-24px); opacity: 0.22; }
+    }
+    @keyframes lanternFlicker {
+      0%, 100% { opacity: 0.95; r: 3.4; }
+      50% { opacity: 0.55; r: 2.5; }
+    }
+    .fog-1 { animation: driftFog 16s ease-in-out infinite; }
+    .fog-2 { animation: driftFog 22s ease-in-out infinite reverse; }
+    .lantern-dot { animation: lanternFlicker 3s ease-in-out infinite; }
+    .map-pin { cursor: pointer; }
+    .map-pin:hover .pin-core { stroke: var(--accent-bright); stroke-width: 2.5; }
+
+    /* =========================================================================
+       7. SEARCH, FILTERS, LOCATION GRID & TABLE
+       ========================================================================= */
+    .search-wrap { position: relative; }
+    .search-input {
+      width: 100%;
+      padding: 10px 36px 10px 36px;
+      border-radius: 12px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      font-size: 0.88rem;
+      color: var(--text-main);
+      outline: none;
+    }
+    .search-input:focus { border-color: var(--accent); }
+    .search-icon {
+      position: absolute;
+      left: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-dim);
+      pointer-events: none;
+    }
+    .clear-search {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      padding: 4px;
+    }
+
+    .filter-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+    .filter-row::-webkit-scrollbar { display: none; }
+    .pill-btn {
+      flex-shrink: 0;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+    .pill-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-contrast);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 11px;
+    }
+    @media (min-width: 600px) {
+      .grid-2 { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .loc-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 13px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: var(--shadow-card);
+      transition: border-color 0.18s, transform 0.12s;
+    }
+    .loc-card:hover { border-color: var(--accent); }
+    .loc-card.visited { border-color: var(--success-border); }
+    .loc-tagline {
+      font-size: 0.76rem;
+      font-style: italic;
+      color: var(--text-muted);
+      border-left: 2px solid var(--accent);
+      padding-left: 8px;
+      margin-top: 6px;
+    }
+
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+      text-align: left;
+    }
+    th {
+      background: var(--bg-card-alt);
+      color: var(--accent);
+      font-family: "Palatino Linotype", Georgia, serif;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-main);
+    }
+    tbody tr { cursor: pointer; }
+    tbody tr:hover { background: var(--bg-card-hover); }
+
+    /* =========================================================================
+       8. CHARACTERS, SESSION 1, PROPS & INFO TABS
+       ========================================================================= */
+    .char-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-card);
+    }
+    .char-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 13px;
+      background: var(--bg-card-alt);
+      border-bottom: 1px solid var(--border);
+    }
+    .char-portrait {
+      width: 74px;
+      height: 74px;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 2px solid var(--accent);
+      flex-shrink: 0;
+    }
+    .drawer-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 11px;
+      border-radius: 10px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      background: var(--bg-card-alt);
+      border: 1px solid var(--border-strong);
+      color: var(--accent);
+      text-align: left;
+    }
+    .drawer-btn.secret-btn {
+      background: var(--hook-bg);
+      border-color: var(--hook-border);
+      color: var(--hook-text);
+    }
+    .drawer-box {
+      margin-top: 7px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--bg-input);
+      border-left: 3px solid var(--accent);
+      font-size: 0.8rem;
+      font-style: italic;
+      color: var(--text-main);
+    }
+
+    /* Session 1 Read-Aloud & HP Tracker */
+    .read-aloud {
+      background: var(--bg-card-alt);
+      border-left: 4px solid var(--accent);
+      border-radius: 0 12px 12px 0;
+      padding: 12px 14px;
+      font-style: italic;
+      font-size: 0.86rem;
+    }
+    .check-item {
+      width: 100%;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 11px;
+      border-radius: 12px;
+      background: var(--bg-card-alt);
+      border: 1px solid var(--border);
+      text-align: left;
+    }
+    .check-item.checked {
+      background: var(--success-bg);
+      border-color: var(--success-border);
+    }
+    .check-box {
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      border: 1.5px solid var(--border-strong);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      font-weight: 800;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    .check-item.checked .check-box {
+      background: var(--success-text);
+      color: #0e1411;
+      border-color: var(--success-text);
+    }
+    .hp-bar-bg {
+      width: 100%;
+      height: 12px;
+      border-radius: 999px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+    .hp-bar-fill {
+      height: 100%;
+      background: #b83b3b;
+      transition: width 0.25s ease;
+    }
+    .hp-controls {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+
+    /* Parchment Props */
+    .parchment-paper {
+      background: radial-gradient(circle at 30% 20%, #f4ead4 0%, #e4d3ae 65%, #cfb889 100%);
+      color: #241b12;
+      border: 2px solid #9e7a48;
+      box-shadow: inset 0 0 32px rgba(82, 55, 25, 0.28), var(--shadow-card);
+    }
+    .handwriting {
+      font-family: "Brush Script MT", "Segoe Script", "Comic Sans MS", cursive;
+      font-size: 1.05rem;
+      line-height: 1.55;
+    }
+
+    /* Audio Range Slider */
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    /* =========================================================================
+       9. BOTTOM NAVIGATION BAR (5 TABS)
+       ========================================================================= */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 45;
+      background: var(--bg-header);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+    }
+    .bottom-nav-inner {
+      max-width: 820px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-around;
+      padding: 6px 4px 8px;
+    }
+    .nav-btn {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      padding: 4px 2px;
+      color: var(--text-muted);
+      font-size: 0.66rem;
+      font-weight: 600;
+      transition: color 0.15s;
+    }
+    .nav-btn.active { color: var(--accent); }
+
+    /* =========================================================================
+       10. MODALS & DICE ROLLER DRAWER
+       ========================================================================= */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      background: var(--modal-backdrop);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      opacity: 1;
+      visibility: visible;
+      transition: opacity 0.2s ease, visibility 0.2s ease;
+    }
+    .modal-overlay.hidden-modal {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .modal-backdrop { position: fixed; inset: 0; }
+    .modal-sheet {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 560px;
+      max-height: 88vh;
+      background: var(--modal-bg);
+      color: var(--modal-text);
+      border: 1.5px solid var(--modal-border);
+      border-radius: 20px;
+      box-shadow: var(--shadow-modal);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transform: translateY(0) scale(1);
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .modal-overlay.hidden-modal .modal-sheet {
+      transform: translateY(24px) scale(0.96);
+    }
+    .modal-sticky-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      background: var(--modal-bar-bg);
+      border-bottom: 1px solid var(--border-strong);
+      flex-shrink: 0;
+    }
+    .modal-close-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: var(--modal-surface);
+      border: 1px solid var(--border-strong);
+      color: var(--modal-text);
+      font-size: 1.15rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .modal-close-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .modal-sticky-footer {
+      padding: 11px 14px;
+      background: var(--modal-bar-bg);
+      border-top: 1px solid var(--border-strong);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .modal-footer-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .dice-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .die-btn {
+      padding: 12px 8px;
+      border-radius: 12px;
+      background: var(--bg-card-alt);
+      border: 1px solid var(--border-strong);
+      font-family: "Palatino Linotype", Georgia, serif;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--accent);
+      transition: transform 0.1s, border-color 0.15s;
+    }
+    .die-btn:hover { border-color: var(--accent); background: var(--bg-card-hover); }
+    .die-btn:active { transform: scale(0.94); }
+    @keyframes popRoll {
+      0% { transform: scale(0.65); opacity: 0.3; }
+      65% { transform: scale(1.12); opacity: 1; }
+      100% { transform: scale(1); }
+    }
+    .roll-pop { animation: popRoll 0.28s ease-out; }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== STICKY HEADER ==================== -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-title">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 3h6m-3 0v2m-4 3h8l1 9H7l1-9zm1 9l1 3h4l1-3M12 10v4" />
+          </svg>
+          <span class="font-serif">THE WITHERED WOOD</span>
+        </div>
+        <div class="brand-sub">Oakhaven Hub • <strong id="modeSubText">DM Mode</strong></div>
+      </div>
+
+      <div class="header-actions">
+        <!-- Quick Dice Roller Button -->
+        <button id="openDiceBtn" type="button" class="icon-btn" title="Quick D&D Dice Roller" aria-label="Open Dice Roller">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+            <polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2" />
+            <line x1="12" y1="22" x2="12" y2="12" />
+            <line x1="21" y1="7" x2="12" y2="12" />
+            <line x1="3" y1="7" x2="12" y2="12" />
+          </svg>
+        </button>
+
+        <!-- Light / Dark Theme Toggle -->
+        <button id="themeToggleBtn" type="button" class="icon-btn" title="Switch Light / Dark Theme" aria-label="Toggle Light or Dark Theme">
+          <span id="themeIcon">☀️</span>
+        </button>
+
+        <!-- DM Mode / Player Mode Toggle -->
+        <button id="modeToggleBtn" type="button" class="mode-pill" title="Toggle DM Mode vs Player Mode">
+          <span class="mode-dot"></span>
+          <span id="modeBtnLabel">DM</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+    <!-- ==================== COLLAPSIBLE TOP SUMMARY BANNER ==================== -->
+    <div id="topSummaryBanner" class="summary-banner">
+      <button id="summaryToggleBtn" type="button" class="summary-header" aria-expanded="false">
+        <div>
+          <div class="summary-title font-serif">Campaign Hub Overview — Zero-Code Mobile Prototype</div>
+          <div class="summary-sub">Tap to see what this app does &amp; how to expand Oakhaven</div>
+        </div>
+        <span id="summaryChevron" style="color:var(--accent); font-weight:700;">▾</span>
+      </button>
+      <div id="summaryBody" class="summary-body hidden">
+        <p>
+          This single-file web app transforms <strong>Oakhaven_Regional_Gazetteer.odt</strong> into a live, interactive Dungeons &amp; Dragons companion for your phone—featuring a pinch-to-zoom regional map, illustrated character portraits, a Session 1 game runner, tactile props, ambient sound, and a <strong>Player Mode</strong> switch that hides all spoilers.
+        </p>
+        <div class="summary-actions">
+          <button type="button" id="jumpToInfoBtn" class="btn-primary">Open Info &amp; Next Steps →</button>
+          <button type="button" id="dismissSummaryBtn" class="btn-secondary">Hide Banner</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== MAIN TAB PANELS ==================== -->
+    <main class="main-content">
+
+      <!-- ============================================================ -->
+      <!-- TAB 1: MAP & PLACES                                          -->
+      <!-- ============================================================ -->
+      <section id="tab-map" class="tab-panel" style="display:flex; flex-direction:column; gap:14px;">
+
+        <!-- Isolated Zoomable & Pannable Map Card -->
+        <div class="card">
+          <div class="map-card-header">
+            <span class="font-serif" style="font-size:0.88rem; font-weight:700;">Oakhaven &amp; Marche Map</span>
+            <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap;">
+              <button type="button" id="autoResetToggleBtn" class="auto-reset-pill" aria-pressed="false" title="Automatically reset map zoom when closing a location popup">
+                <span class="auto-reset-dot"></span>
+                <span>Auto-reset zoom on close</span>
+              </button>
+              <span id="visitedBadge" class="badge badge-accent">0 / 18 Visited</span>
+            </div>
+          </div>
+
+          <div id="mapViewport" class="map-viewport">
+            <div class="map-hint">Pinch or scroll to zoom • Drag to pan • Tap pins</div>
+            <div id="zoomLevelBadge" class="map-zoom-badge">100%</div>
+
+            <!-- Floating Map Controls -->
+            <div class="map-controls">
+              <button type="button" id="zoomInBtn" class="map-ctrl-btn" title="Zoom In" aria-label="Zoom In">+</button>
+              <button type="button" id="zoomOutBtn" class="map-ctrl-btn" title="Zoom Out" aria-label="Zoom Out">−</button>
+              <button type="button" id="zoomResetBtn" class="map-ctrl-btn" title="Reset View" aria-label="Reset View" style="font-size:0.75rem;">1:1</button>
+              <button type="button" id="fullscreenMapBtn" class="map-ctrl-btn" title="Fullscreen Map" aria-label="Toggle Fullscreen Map">⛶</button>
+            </div>
+
+            <!-- Transformable Stage -->
+            <div id="mapStage" class="map-stage">
+              <svg id="regionalMapSvg" viewBox="0 0 800 540" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Interactive Map of Oakhaven and The Withered Wood">
+                <defs>
+                  <radialGradient id="valleyGrad" cx="50%" cy="45%" r="60%">
+                    <stop offset="0%" stop-color="var(--map-land-inner)" />
+                    <stop offset="100%" stop-color="var(--map-land-outer)" />
+                  </radialGradient>
+                  <pattern id="marshPattern" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(25)">
+                    <line x1="0" y1="0" x2="0" y2="12" stroke="var(--map-river-dash)" stroke-width="1.2" stroke-opacity="0.45" />
+                  </pattern>
+                </defs>
+
+                <!-- Base Land -->
+                <rect width="800" height="540" fill="url(#valleyGrad)" />
+
+                <!-- Sea & Tidal Creek -->
+                <path d="M 0,340 Q 120,335 195,380 Q 260,415 340,420 Q 430,425 495,465 L 495,540 L 0,540 Z" fill="var(--map-sea)" />
+                <path d="M 275,405 Q 315,355 365,335 Q 425,312 465,260 Q 505,210 560,185" fill="none" stroke="var(--map-river)" stroke-width="22" stroke-linecap="round" />
+                <path d="M 275,405 Q 315,355 365,335 Q 425,312 465,260 Q 505,210 560,185" fill="none" stroke="var(--map-river-dash)" stroke-width="1.8" stroke-dasharray="6 5" opacity="0.65" />
+
+                <!-- Creeping Marshes -->
+                <path d="M 115,350 Q 180,315 255,355 Q 290,385 230,415 Q 150,425 115,350 Z" fill="url(#marshPattern)" stroke="var(--map-river-dash)" stroke-width="1" stroke-dasharray="3 3" />
+                <text x="175" y="378" fill="var(--map-label)" font-family="Georgia, serif" font-size="10.5" font-weight="700" text-anchor="middle" letter-spacing="1.4">CREEPING MARSHES</text>
+
+                <!-- The Withered Wood -->
+                <path d="M 330,0 L 800,0 L 800,265 Q 720,245 645,195 Q 555,140 465,115 Q 380,92 330,0 Z" fill="var(--map-wood)" />
+                <g stroke="var(--map-tree)" stroke-width="2" fill="none" opacity="0.9">
+                  <path d="M 480,78 L 480,44 M 480,60 L 467,46 M 480,52 L 494,38" />
+                  <path d="M 555,98 L 555,56 M 555,76 L 539,61 M 555,68 L 571,52" />
+                  <path d="M 635,122 L 635,76 M 635,98 L 617,82 M 635,90 L 652,72" />
+                  <path d="M 725,155 L 725,110 M 725,132 L 708,115 M 725,124 L 743,106" />
+                </g>
+                <!-- Faraway Tree Silhouette -->
+                <g transform="translate(690, 68)">
+                  <circle cx="0" cy="0" r="24" fill="var(--map-wood)" stroke="var(--map-label)" stroke-width="1" stroke-dasharray="3 3" />
+                  <path d="M -5,16 L -3,-4 L -15,-13 M 5,16 L 3,-4 L 15,-13 M 0,-4 L 0,-18" stroke="var(--map-label-strong)" stroke-width="2" fill="none" stroke-linecap="round" />
+                </g>
+                <text x="690" y="34" fill="var(--map-label-strong)" font-family="Georgia, serif" font-size="10.5" font-weight="700" text-anchor="middle">THE FARAWAY TREE</text>
+                <text x="555" y="32" fill="var(--map-label)" font-family="Georgia, serif" font-size="14" font-weight="700" text-anchor="middle" letter-spacing="2">THE WITHERED WOOD</text>
+
+                <!-- Blackthorn Boundary Ditch -->
+                <path d="M 332,6 Q 382,94 467,117 Q 557,142 647,197 Q 722,247 796,267" fill="none" stroke="var(--map-ditch)" stroke-width="2.5" stroke-dasharray="5 4" />
+                <text x="530" y="130" fill="var(--map-ditch)" font-family="sans-serif" font-size="9.5" font-weight="700" transform="rotate(22 530,130)">BLACKTHORN BOUNDARY DITCH</text>
+
+                <!-- Roads & Lanes -->
+                <path d="M 275,280 Q 190,295 120,335 Q 72,365 58,435" fill="none" stroke="var(--map-road)" stroke-width="3" stroke-dasharray="6 4" />
+                <text x="128" y="302" fill="var(--map-label)" font-family="sans-serif" font-size="9.5" font-weight="700" transform="rotate(-18 128,302)">COASTAL CLIFF ROAD (4 HRS)</text>
+                <path d="M 235,105 L 285,195 L 350,152 M 285,195 L 365,245 L 455,215 L 655,275 M 365,245 L 315,335 M 365,245 L 435,365" fill="none" stroke="var(--map-road)" stroke-width="2.4" stroke-linecap="round" />
+
+                <!-- Oakhaven Zone & Flickering Lanterns -->
+                <ellipse cx="375" cy="235" rx="122" ry="72" fill="var(--accent)" fill-opacity="0.07" stroke="var(--accent)" stroke-opacity="0.3" stroke-width="1.2" />
+                <text x="380" y="210" fill="var(--accent)" font-family="Georgia, serif" font-size="13" font-weight="700" text-anchor="middle" letter-spacing="2">OAKHAVEN</text>
+                <g fill="var(--accent-bright)">
+                  <circle class="lantern-dot" cx="342" cy="232" r="3" />
+                  <circle class="lantern-dot" cx="370" cy="256" r="2.8" style="animation-delay:0.8s" />
+                  <circle class="lantern-dot" cx="412" cy="222" r="3" style="animation-delay:1.5s" />
+                  <circle class="lantern-dot" cx="304" cy="264" r="2.6" style="animation-delay:2.1s" />
+                </g>
+
+                <!-- Jagged Sea Cliffs -->
+                <path d="M 10,415 L 42,395 L 88,412 L 105,455 L 75,495 L 18,485 Z" fill="var(--map-cliff)" stroke="var(--map-cliff-stroke)" stroke-width="1.5" />
+
+                <!-- Animated Fog Wisps -->
+                <g class="fog-1" pointer-events="none">
+                  <ellipse cx="260" cy="360" rx="115" ry="22" fill="var(--map-fog)" fill-opacity="0.11" />
+                  <ellipse cx="580" cy="180" rx="140" ry="26" fill="var(--map-fog)" fill-opacity="0.09" />
+                </g>
+                <g class="fog-2" pointer-events="none">
+                  <ellipse cx="420" cy="290" rx="130" ry="20" fill="var(--map-fog)" fill-opacity="0.08" />
+                </g>
+
+                <!-- Compass Rose -->
+                <g transform="translate(46, 46)" opacity="0.8">
+                  <circle cx="0" cy="0" r="18" fill="none" stroke="var(--accent)" stroke-width="1" stroke-opacity="0.6" />
+                  <polygon points="0,-16 3,-3 16,0 3,3 0,16 -3,3 -16,0 -3,-3" fill="var(--accent)" fill-opacity="0.35" stroke="var(--accent)" stroke-width="1" />
+                  <text x="0" y="-21" fill="var(--accent)" font-family="Georgia, serif" font-size="9.5" font-weight="700" text-anchor="middle">N</text>
+                </g>
+
+                <!-- 18 Interactive Pins Layer -->
+                <g id="mapPinsLayer"></g>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- Search & Filters -->
+        <div style="display:flex; flex-direction:column; gap:9px;">
+          <div class="search-wrap">
+            <span class="search-icon">🔍</span>
+            <input id="searchInput" class="search-input" type="search" placeholder="Search places, NPCs, gear, or hooks..." />
+            <button id="clearSearchBtn" type="button" class="clear-search hidden">✕</button>
+          </div>
+
+          <div class="filter-row">
+            <button type="button" data-view="cards" class="pill-btn view-tab active">Cards</button>
+            <button type="button" data-view="table" class="pill-btn view-tab">Table</button>
+            <span style="width:1px; height:18px; background:var(--border-strong); flex-shrink:0;"></span>
+            <button type="button" data-cat="all" class="pill-btn cat-pill active">All (18)</button>
+            <button type="button" data-cat="core" class="pill-btn cat-pill">Village Core</button>
+            <button type="button" data-cat="wharf" class="pill-btn cat-pill">Wharf &amp; Coast</button>
+            <button type="button" data-cat="craft" class="pill-btn cat-pill">Craft &amp; Trade</button>
+            <button type="button" data-cat="outlying" class="pill-btn cat-pill">Outlying Hooks</button>
+          </div>
+        </div>
+
+        <!-- Cards View -->
+        <div id="cardsViewSection">
+          <div id="emptyState" class="card card-pad hidden" style="text-align:center; color:var(--text-muted); font-size:0.85rem;">
+            No locations match your search.
+          </div>
+          <div id="locationsGrid" class="grid-2"></div>
+        </div>
+
+        <!-- Quick-Reference Directory Table View -->
+        <div id="tableViewSection" class="card hidden">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Location</th>
+                  <th>Key NPC(s)</th>
+                  <th>Role &amp; Summary</th>
+                </tr>
+              </thead>
+              <tbody id="quickTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- TAB 2: CHARACTERS (PORTRAITS & FEY BARGAINS)                 -->
+      <!-- ============================================================ -->
+      <section id="tab-characters" class="tab-panel hidden" style="display:flex; flex-direction:column; gap:14px;">
+        <div class="card card-pad">
+          <h2 class="font-serif" style="font-size:1.05rem;">Key Figures &amp; Fey Entities</h2>
+          <p style="font-size:0.8rem; color:var(--text-muted); margin-top:4px;">
+            Illustrated portraits including <strong>Moon-Face</strong> from your empty NPC folder. Tap to reveal voice cues, Fey Riddles, or DM-only secrets.
+          </p>
+        </div>
+        <div id="charactersGrid" class="grid-2"></div>
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- TAB 3: SESSION 1 PLAYBOOK (DM MODE ONLY)                     -->
+      <!-- ============================================================ -->
+      <section id="tab-session" class="tab-panel hidden dm-only" style="display:flex; flex-direction:column; gap:14px;">
+        <div class="card card-pad" style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
+          <div>
+            <span style="font-size:0.68rem; font-weight:700; text-transform:uppercase; color:var(--accent);">Live Game Runner</span>
+            <h2 class="font-serif" style="font-size:1.05rem;">Session 1: The Fog &amp; The Silver Acorns</h2>
+          </div>
+          <span id="clueProgressBadge" class="badge badge-accent">0 / 5 Leads</span>
+        </div>
+
+        <!-- Act I -->
+        <div class="card">
+          <div class="map-card-header">
+            <h3 class="font-serif" style="font-size:0.9rem; color:var(--accent);">Act I: Fog at The Lantern &amp; Trough</h3>
+            <span style="font-size:0.72rem; color:var(--text-muted);">~15 Mins</span>
+          </div>
+          <div class="card-pad" style="display:flex; flex-direction:column; gap:10px;">
+            <div class="read-aloud">
+              “Twilight settles early over Oakhaven. Outside The Lantern &amp; Trough, iron lanterns hiss against a milk-white fog drifting down from the blackthorn ditch. Suddenly, the oak door bursts open. Thomas and Edith Appleby stumble in from Cherry Tree Farm, rain-soaked and trembling. Edith sets a muddy wicker basket on the hearth-table—inside rest three silver acorns, humming with a faint, eerie chime.”
+            </div>
+            <p style="font-size:0.82rem; color:var(--text-muted);">
+              <strong style="color:var(--text-main);">Branching Choices:</strong> Players can question the Applebys about <strong>Jo, Bessie &amp; Fanny</strong>, ask <strong>Old Ned</strong> about the forest trails, or fan out into Oakhaven to gather supplies before dusk.
+            </p>
+          </div>
+        </div>
+
+        <!-- Act II -->
+        <div class="card">
+          <div class="map-card-header">
+            <h3 class="font-serif" style="font-size:0.9rem; color:var(--accent);">Act II: Clues in Oakhaven</h3>
+            <span style="font-size:0.72rem; color:var(--text-muted);">Tap to Check Off</span>
+          </div>
+          <div id="sessionCluesList" class="card-pad" style="display:flex; flex-direction:column; gap:8px;"></div>
+        </div>
+
+        <!-- Act III + Combat Tracker -->
+        <div class="card">
+          <div class="map-card-header">
+            <h3 class="font-serif" style="font-size:0.9rem; color:var(--accent);">Act III: The Blackthorn Ditch</h3>
+            <span class="badge badge-hook">First Encounter</span>
+          </div>
+          <div class="card-pad" style="display:flex; flex-direction:column; gap:12px;">
+            <p style="font-size:0.82rem; color:var(--text-muted);">
+              At <strong>Cherry Tree Farm</strong>, the party meets <strong>Tammylan the Wild Man</strong> near the blighted orchard. Following bleeding roots and snags of silver fur toward the ditch, a predator stalks out of the mist.
+            </p>
+            <div class="hook-box" style="display:flex; flex-direction:column; gap:10px;">
+              <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+                <div>
+                  <div class="hook-box-title">Encounter HP Tracker</div>
+                  <div class="font-serif" style="font-weight:700; font-size:0.95rem;">Blighted Silver-Furred Hound</div>
+                  <div style="font-size:0.72rem; color:var(--text-muted);">AC 13 • Speed 40 ft. • Weak to Cold Iron &amp; Silver</div>
+                </div>
+                <div style="text-align:right;">
+                  <div id="houndHpDisplay" class="font-serif" style="font-size:1.3rem; font-weight:700;">32 / 32</div>
+                  <span id="houndStatusTag" class="badge badge-visited">Healthy</span>
+                </div>
+              </div>
+              <div class="hp-bar-bg"><div id="houndHpBar" class="hp-bar-fill" style="width:100%"></div></div>
+              <div class="hp-controls">
+                <button type="button" data-hp="-5" class="hp-btn btn-secondary" style="color:var(--hook-text);">-5</button>
+                <button type="button" data-hp="-1" class="hp-btn btn-secondary" style="color:var(--hook-text);">-1</button>
+                <button type="button" data-hp="1" class="hp-btn btn-secondary" style="color:var(--success-text);">+1</button>
+                <button type="button" data-hp="5" class="hp-btn btn-secondary" style="color:var(--success-text);">+5</button>
+                <button type="button" id="resetHoundBtn" class="btn-secondary" style="color:var(--accent);">Reset</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- TAB 4: PROPS & AUDIO                                         -->
+      <!-- ============================================================ -->
+      <section id="tab-props" class="tab-panel hidden" style="display:flex; flex-direction:column; gap:14px;">
+        <div class="card card-pad">
+          <h2 class="font-serif" style="font-size:1.05rem;">In-World Parchment Handouts</h2>
+          <p style="font-size:0.8rem; color:var(--text-muted); margin-top:4px;">Tap any prop to hand your phone across the table for players to inspect.</p>
+          <div class="grid-2" style="margin-top:12px;">
+            <button type="button" data-prop="notice" class="prop-card parchment-paper" style="border-radius:14px; padding:14px; text-align:left;">
+              <div style="font-size:0.65rem; font-weight:800; text-transform:uppercase; color:#7a2e2e;">Town Notice</div>
+              <div class="font-serif" style="font-size:0.95rem; font-weight:700; margin-top:3px;">Missing Children Notice</div>
+              <div style="font-size:0.75rem; opacity:0.82; margin-top:3px;">Jo, Bessie &amp; Fanny • Oakhaven Hall Reward</div>
+            </button>
+            <button type="button" data-prop="journal" class="prop-card parchment-paper" style="border-radius:14px; padding:14px; text-align:left;">
+              <div style="font-size:0.65rem; font-weight:800; text-transform:uppercase; color:#4a3b2c;">Temple Archive</div>
+              <div class="font-serif" style="font-size:0.95rem; font-weight:700; margin-top:3px;">Sister Agnes’s Nightmare Journal</div>
+              <div style="font-size:0.75rem; opacity:0.82; margin-top:3px;">Shared lunar dreams of the tree &amp; smiling face</div>
+            </button>
+            <button type="button" data-prop="letter" class="prop-card parchment-paper" style="border-radius:14px; padding:14px; text-align:left;">
+              <div style="font-size:0.65rem; font-weight:800; text-transform:uppercase; color:#7a2e2e;">Wax-Sealed Note</div>
+              <div class="font-serif" style="font-size:0.95rem; font-weight:700; margin-top:3px;">Intercepted Letter from Mr. Graves</div>
+              <div style="font-size:0.75rem; opacity:0.82; margin-top:3px;">Addressed to Lady Gwendolyn at Malory Towers</div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Pure Web Audio API Folk-Horror Soundscape Mixer -->
+        <div class="card card-pad" style="display:flex; flex-direction:column; gap:12px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; border-bottom:1px solid var(--border); padding-bottom:10px;">
+            <div>
+              <h2 class="font-serif" style="font-size:1.05rem;">Folk-Horror Soundscape Mixer</h2>
+              <p style="font-size:0.76rem; color:var(--text-muted);">Synthesized live in-browser (zero audio files required)</p>
+            </div>
+            <button type="button" id="stopAllAudioBtn" class="btn-secondary" style="color:var(--hook-text); border-color:var(--hook-border);">Stop All</button>
+          </div>
+
+          <div style="background:var(--bg-card-alt); border:1px solid var(--border); border-radius:12px; padding:12px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+              <div>
+                <div style="font-size:0.85rem; font-weight:700;">Withered Forest Wind</div>
+                <div style="font-size:0.72rem; color:var(--text-muted);">Hollow gale through dead oak branches</div>
+              </div>
+              <button type="button" id="toggleWindBtn" class="btn-secondary">Off</button>
+            </div>
+            <input id="windVol" type="range" min="0" max="1" step="0.05" value="0.5" aria-label="Wind volume" />
+          </div>
+
+          <div style="background:var(--bg-card-alt); border:1px solid var(--border); border-radius:12px; padding:12px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+              <div>
+                <div style="font-size:0.85rem; font-weight:700;">Midnight Well Chimes</div>
+                <div style="font-size:0.72rem; color:var(--text-muted);">Occasional eerie minor-key bell tones</div>
+              </div>
+              <button type="button" id="toggleChimesBtn" class="btn-secondary">Off</button>
+            </div>
+            <input id="chimesVol" type="range" min="0" max="1" step="0.05" value="0.45" aria-label="Chimes volume" />
+          </div>
+
+          <div style="background:var(--bg-card-alt); border:1px solid var(--border); border-radius:12px; padding:12px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+              <div>
+                <div style="font-size:0.85rem; font-weight:700;">Distant Tide &amp; Bell</div>
+                <div style="font-size:0.72rem; color:var(--text-muted);">Slow coastal surf with a sunken school bell</div>
+              </div>
+              <button type="button" id="toggleTideBtn" class="btn-secondary">Off</button>
+            </div>
+            <input id="tideVol" type="range" min="0" max="1" step="0.05" value="0.5" aria-label="Tide volume" />
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- TAB 5: INFO & ROADMAP (WHAT/WHY, NEXT STEPS, CHAT LINK)      -->
+      <!-- ============================================================ -->
+      <section id="tab-info" class="tab-panel hidden" style="display:flex; flex-direction:column; gap:14px;">
+
+        <!-- What & Why We Built This -->
+        <div class="card card-pad" style="display:flex; flex-direction:column; gap:10px;">
+          <span class="badge badge-accent" style="align-self:flex-start;">For Non-Coders &amp; Storytellers</span>
+          <h2 class="font-serif" style="font-size:1.1rem;">What &amp; Why We Built This</h2>
+          <p style="font-size:0.84rem; color:var(--text-muted); line-height:1.6;">
+            Your friend started with a brilliant Enid Blyton folk-horror mashup inside a single Word document (<strong>Oakhaven_Regional_Gazetteer.odt</strong>) and a set of empty campaign folders. This mobile app was generated with AI to show what is possible with <strong>zero coding experience</strong>: turning static notes into a live, tappable Dungeon Master's tool hosted for free on GitHub Pages—with zero external servers, zero broken image links, and everything self-contained in one file.
+          </p>
+        </div>
+
+        <!-- Original AI Conversation Link Card -->
+        <div class="card card-pad" style="border-color:var(--accent); display:flex; flex-direction:column; gap:10px;">
+          <h3 class="font-serif" style="font-size:1rem; color:var(--accent);">Original AI Conversation Link</h3>
+          <p style="font-size:0.8rem; color:var(--text-muted);">
+            Jump back into the Gemini chat that built this Campaign Hub to ask for new monsters, dialogue, or Session 2 prep.
+          </p>
+          <div style="display:flex; flex-wrap:wrap; gap:8px;">
+            <button type="button" id="openChatLinkBtn" class="btn-primary">Open AI Chat Session ↗</button>
+            <button type="button" id="editChatLinkBtn" class="btn-secondary">Set / Edit Chat Link</button>
+          </div>
+          <!-- Inline Edit Drawer (replaces alert/prompt) -->
+          <div id="chatLinkEditor" class="hidden" style="background:var(--bg-card-alt); border:1px solid var(--border-strong); border-radius:12px; padding:12px; display:flex; flex-direction:column; gap:8px;">
+            <label for="chatUrlInput" style="font-size:0.76rem; font-weight:700; color:var(--text-main);">
+              Paste your shared Gemini Chat URL (saved on this device, or paste into <code>DEFAULT_CHAT_URL</code> in <code>index.html</code> for everyone):
+            </label>
+            <input id="chatUrlInput" type="url" class="search-input" style="padding-left:12px;" placeholder="https://gemini.google.com/share/..." />
+            <div style="display:flex; gap:8px;">
+              <button type="button" id="saveChatUrlBtn" class="btn-primary">Save Link</button>
+              <button type="button" id="cancelChatUrlBtn" class="btn-secondary">Cancel</button>
+            </div>
+          </div>
+          <div id="chatLinkStatus" class="hidden" style="font-size:0.78rem; color:var(--accent); font-weight:600;"></div>
+        </div>
+
+        <!-- Next Steps to Expand Your World (Interactive Roadmap) -->
+        <div class="card card-pad" style="display:flex; flex-direction:column; gap:10px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <div>
+              <h3 class="font-serif" style="font-size:1rem;">Next Steps to Expand Your World</h3>
+              <p style="font-size:0.76rem; color:var(--text-muted);">Mapped directly to your empty campaign folders. Tap to track progress.</p>
+            </div>
+            <span id="roadmapProgressBadge" class="badge badge-accent">0 / 6 Done</span>
+          </div>
+          <div id="roadmapList" style="display:flex; flex-direction:column; gap:8px;"></div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ==================== FIXED BOTTOM 5-TAB NAV ==================== -->
+  <nav class="bottom-nav" aria-label="Main Navigation">
+    <div class="bottom-nav-inner">
+      <button type="button" data-tab="map" class="nav-btn active">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
+        </svg>
+        <span>Map</span>
+      </button>
+
+      <button type="button" data-tab="characters" class="nav-btn">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+        </svg>
+        <span>Characters</span>
+      </button>
+
+      <button type="button" data-tab="session" class="nav-btn dm-only">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+        </svg>
+        <span>Session 1</span>
+      </button>
+
+      <button type="button" data-tab="props" class="nav-btn">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3" />
+        </svg>
+        <span>Props</span>
+      </button>
+
+      <button type="button" data-tab="info" class="nav-btn">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+          <circle cx="12" cy="12" r="9" />
+          <line x1="12" y1="16" x2="12" y2="12" />
+          <line x1="12" y1="8" x2="12.01" y2="8" />
+        </svg>
+        <span>Info</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ==================== ELEVATED LOCATION DETAIL POPUP MODAL ==================== -->
+  <div id="detailModal" class="modal-overlay hidden-modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div id="detailBackdrop" class="modal-backdrop"></div>
+    <div class="modal-sheet">
+      <!-- Sticky Top Bar -->
+      <div class="modal-sticky-top">
+        <div style="min-width:0; flex:1;">
+          <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:2px;">
+            <span id="modalBadge" class="badge badge-accent" style="background:var(--accent); color:var(--accent-contrast);">#1</span>
+            <span id="modalDistrict" style="font-size:0.72rem; color:var(--text-muted); font-weight:600;">District</span>
+          </div>
+          <h3 id="modalTitle" class="font-serif" style="font-size:1.12rem; color:var(--modal-text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Location</h3>
+        </div>
+        <button id="closeDetailBtn" type="button" class="modal-close-btn" aria-label="Close Location Popup">×</button>
+      </div>
+
+      <!-- Scrollable Content with Illustrated Scene Banner -->
+      <div style="overflow-y:auto; flex:1; display:flex; flex-direction:column;">
+        <div id="modalBanner" style="position:relative; height:104px; background:var(--map-bg); flex-shrink:0; overflow:hidden; border-bottom:1px solid var(--border);"></div>
+        <div id="modalBody" style="padding:15px; display:flex; flex-direction:column; gap:12px; font-size:0.86rem;"></div>
+      </div>
+
+      <!-- Sticky Footer with Prev/Next, Close & Close+Recenter -->
+      <div class="modal-sticky-footer">
+        <div class="modal-footer-row">
+          <button id="prevLocBtn" type="button" class="btn-secondary" style="padding:8px 12px;">◀ Prev</button>
+          <button id="nextLocBtn" type="button" class="btn-secondary" style="padding:8px 12px;">Next ▶</button>
+          <button id="closeAndRecenterBtn" type="button" class="btn-secondary" style="flex:1;">Close &amp; Recenter</button>
+          <button id="closeFooterBtn" type="button" class="btn-primary">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== PARCHMENT PROP MODAL ==================== -->
+  <div id="propModal" class="modal-overlay hidden-modal" role="dialog" aria-modal="true">
+    <div id="propBackdrop" class="modal-backdrop"></div>
+    <div class="modal-sheet parchment-paper" style="padding:22px; max-height:85vh; overflow-y:auto;">
+      <button id="closePropBtn" type="button" style="position:absolute; top:12px; right:12px; width:32px; height:32px; border-radius:50%; background:rgba(36,27,18,0.15); color:#241b12; font-weight:700;">✕</button>
+      <div id="propContent"></div>
+    </div>
+  </div>
+
+  <!-- ==================== QUICK D&D DICE ROLLER DRAWER ==================== -->
+  <div id="diceModal" class="modal-overlay hidden-modal" role="dialog" aria-modal="true">
+    <div id="diceBackdrop" class="modal-backdrop"></div>
+    <div class="modal-sheet" style="max-width:420px;">
+      <div class="map-card-header">
+        <h3 class="font-serif" style="font-size:1rem; color:var(--accent);">Quick D&amp;D Dice Roller</h3>
+        <button id="closeDiceBtn" type="button" class="icon-btn" style="width:30px; height:30px;">✕</button>
+      </div>
+      <div class="card-pad" style="display:flex; flex-direction:column; gap:14px;">
+        <div style="text-align:center; padding:16px; border-radius:14px; background:var(--bg-card-alt); border:1px solid var(--border);">
+          <div id="diceResultLabel" style="font-size:0.75rem; color:var(--text-muted); text-transform:uppercase; font-weight:700;">Tap any die to roll</div>
+          <div id="diceResultNum" class="font-serif" style="font-size:2.8rem; font-weight:800; color:var(--accent); line-height:1.15;">—</div>
+        </div>
+        <div class="dice-grid">
+          <button type="button" data-die="4" class="die-btn">d4</button>
+          <button type="button" data-die="6" class="die-btn">d6</button>
+          <button type="button" data-die="8" class="die-btn">d8</button>
+          <button type="button" data-die="10" class="die-btn">d10</button>
+          <button type="button" data-die="12" class="die-btn">d12</button>
+          <button type="button" data-die="20" class="die-btn" style="border-color:var(--accent);">d20</button>
+        </div>
+        <div>
+          <div style="font-size:0.72rem; font-weight:700; color:var(--text-muted); margin-bottom:5px;">Recent Rolls</div>
+          <div id="diceHistory" style="font-size:0.78rem; color:var(--text-muted); display:flex; flex-wrap:wrap; gap:6px;">No rolls yet.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== APPLICATION SCRIPT ==================== -->
+  <script>
+    // =========================================================================
+    // CONFIGURATION: PASTE YOUR SHARED GEMINI CHAT URL BELOW FOR GITHUB PAGES
+    // =========================================================================
+    const DEFAULT_CHAT_URL = "";
+
+    // =========================================================================
+    // 1. ALL 18 LOCATIONS FROM OAKHAVEN_REGIONAL_GAZETTEER.ODT
+    // =========================================================================
+    const GAZETTEER_DATA = [
+      {
+        id: 1, name: "The Crooked Cleaver", type: "Butcher", category: "core", vibe: "village",
+        district: "Cobblestone Market Lane", tagline: "Smells of woodsmoke, brine, and copper",
+        coords: { x: 355, y: 238 },
+        place: "A low-beamed stone shop hung with heavy iron meat hooks, dried garlic braids, and clusters of rowan berries framing the lintel.",
+        npcs: [{ name: "Barnaby Gristle", stat: "Human, Commoner", bio: "A barrel-chested, red-faced butcher with thick forearms and a surprisingly gentle voice. Refuses to buy livestock that has grazed near the Enchanted Wood, swearing their meat turns grey and sour." }],
+        special: null,
+        hookType: "Plot Hook", hook: "Lately, sheep from outlying pastures have been found drained of blood with no wolf tracks nearby—only strange, silver-furred snags caught on the wooden fences.",
+        summary: "Butcher; refuses meat near wood; silver fur on fences."
+      },
+      {
+        id: 2, name: "The Hearth & Crumb", type: "Baker", category: "core", vibe: "village",
+        district: "Central Well Square", tagline: "Warmest hearth in Oakhaven • Honey-oats & spiced seed-cakes",
+        coords: { x: 382, y: 248 },
+        place: "A timber-and-brick bakery whose ovens glow through frosted glass panes long before sunrise, filling the square with the scent of honey-oats and spiced seed-cakes.",
+        npcs: [
+          { name: "Martha Bunce", stat: "Halfling, Commoner", bio: "A brisk, flour-dusted matron with sharp eyes and a sharper tongue, serving as the unofficial center of village gossip." },
+          { name: "Pippin 'Pip' Bunce", stat: "Halfling, Apprentice", bio: "Martha's nervous teenage nephew who swears he heard children singing nursery rhymes from inside the central well at midnight." }
+        ],
+        special: { title: "Folk Remedy", text: "Martha secretly slips a pinch of dried silver-leaf into her morning loaves—an old folk remedy believed to keep fey glamour from clouding the mind." },
+        hookType: "Gothic Hook", hook: "Pip swears he heard children singing nursery rhymes from inside the central well at midnight.",
+        summary: "Bakers; silver-leaf loaves; Pip hears singing from the well."
+      },
+      {
+        id: 3, name: "The Anvil & Thorn", type: "Blacksmith", category: "core", vibe: "village",
+        district: "Millstream Ford", tagline: "Soot-blackened open-fronted stone forge",
+        coords: { x: 432, y: 215 },
+        place: "A soot-blackened forge beside the rushing millstream, ringing all day with the steady clang of hammer on iron.",
+        npcs: [{ name: "Torin Blackwood", stat: "Dwarf, Veteran", bio: "A one-eyed, taciturn dwarf smith who settled in Oakhaven decades ago after leaving the northern mountain holds. Pragmatic and deeply superstitious about the trees." }],
+        special: { title: "Specialty Craft", text: "Torin is the only craftsman in the valley skilled in working Cold Iron and melting down silver coins or family heirlooms to silver-plate weapons—essential for harming creatures of the Faraway Tree." },
+        hookType: null, hook: null,
+        summary: "Dwarf Smith; Cold Iron & silver-plated weapons."
+      },
+      {
+        id: 4, name: "The Bell & Bramble", type: "Armourer", category: "core", vibe: "village",
+        district: "Adjacent to the Smithy", tagline: "Workshop & Militia Depot",
+        coords: { x: 452, y: 230 },
+        place: "A cramped workshop packed with boiled-leather jerkins, patched chainmail hauberks, studded shields, and racks of ash-wood spears.",
+        npcs: [{ name: "Lady Beatrice 'Bea' Vance", stat: "Human, Knight", bio: "A retired, scarred caravan guard who walks with a heavy limp. She drills the village watch every Sunday and sells reliable non-magical armor and shields." }],
+        special: { title: "Signature Quirk", text: "Bea insists on riveting a small iron warning bell onto every breastplate collar or shield boss—so that if a wearer is dragged into the forest fog, the watch can hear where they went." },
+        hookType: null, hook: null,
+        summary: "Retired Knight Armourer; rivets warning bells onto armor."
+      },
+      {
+        id: 5, name: "The Amber Vial", type: "Magic Shop & Apothecary", category: "core", vibe: "village",
+        district: "High Street", tagline: "Crooked three-story Tudor townhouse",
+        coords: { x: 332, y: 220 },
+        place: "A leaning medieval townhouse crammed with pickled curiosities, dried herbs, brass astrolabes, and dusty spell scrolls.",
+        npcs: [{ name: "Master Eldrin Featherstone", stat: "Half-Elf, Mage", bio: "An eccentric, velvet-robed scholar with spectacles perched on his nose and ink-stained fingers. Eagerly buys strange botanical samples and enchanted trinkets recovered from the wood." }],
+        special: { title: "Available Stock", text: "Potions of Healing, Silver-Tallow Candles (suppress fey illusions within 15 ft.), Cold-Iron Lanterns, flasks of holy water, and 1st-to-2nd-level spell scrolls." },
+        hookType: null, hook: null,
+        summary: "Half-Elf Mage; Silver-Tallow Candles, potions, scrolls."
+      },
+      {
+        id: 6, name: "The Lantern & Trough", type: "The Village Inn", category: "core", vibe: "village",
+        district: "Crossroads on the South Road", tagline: "Two-story coaching inn & rumor hub",
+        coords: { x: 288, y: 272 },
+        place: "A sprawling timber inn with a slate roof, sagging oak beams, and a massive central hearth. Travelers bound for the coast or Malory Towers stop here before dark.",
+        npcs: [
+          { name: "Godwin & Clara Miller", stat: "Humans, Commoners", bio: "Godwin is a jovial, balding host who waters down the ale only slightly; Clara is a watchful, motherly innkeeper who keeps a loaded heavy crossbow behind the bar." },
+          { name: "Old Ned", stat: "Human, Scout — Regular", bio: "A retired woodsman missing two fingers who drinks cider in the corner and knows every forgotten game trail up to the boundary ditch—though he refuses to step across it." }
+        ],
+        special: null,
+        hookType: "Rumor Hub", hook: "Old Ned knows every forgotten game trail up to the Blackthorn Boundary Ditch, though he refuses to step across it.",
+        summary: "Innkeepers; rumor hub; Old Ned knows trails to the ditch."
+      },
+      {
+        id: 7, name: "The Sanctuary of the Pantheon", type: "Temple to All Gods", category: "core", vibe: "manor",
+        district: "Hillock Ridge", tagline: "Circular whitewashed stone rotunda",
+        coords: { x: 350, y: 152 },
+        place: "A circular stone temple standing on the highest rise in Oakhaven. Inside, twelve alcoves ring a central brazier—each housing a carved wooden icon dedicated to a different deity of the realm, symbolizing unity against the ancient pagan dark of the Enchanted Wood.",
+        npcs: [
+          { name: "Brother Julian", stat: "Human, Priest", bio: "A soft-spoken, silver-haired cleric in patched grey vestments who tends all twelve altars equally, offering healing, blessings, and sanctuary." },
+          { name: "Sister Agnes", stat: "Tiefling, Acolyte", bio: "A quiet, devout orphan raised at the temple who carefully transcribes the strange, shared nightmares experienced by villagers whenever the moon nears full." }
+        ],
+        special: { title: "Temple Services", text: "Healing, blessings, sanctuary across twelve altars, and Sister Agnes's archive of lunar nightmares." },
+        hookType: "Gothic Hook", hook: "Sister Agnes transcribes strange, shared nightmares experienced by villagers whenever the moon nears full.",
+        summary: "Temple to All Gods; healing & lunar nightmare records."
+      },
+      {
+        id: 8, name: "Oakhaven Hall", type: "The Manor House", category: "core", vibe: "manor",
+        district: "North Ridge", tagline: "Ivy-choked stone manor behind wrought-iron gates",
+        coords: { x: 235, y: 102 },
+        place: "A weathered stone manor house overlooking the valley from a terraced ridge, guarded by rusted iron gates and a pair of watchful mastiffs.",
+        npcs: [
+          { name: "Lord Alistair Blackmore", stat: "Human, Noble", bio: "A gaunt, aristocratic widower dressed in perpetual mourning black. Ever since his young wife vanished near the Enchanted Wood ten years ago, he has taxed the village to fund private expeditions into the trees." },
+          { name: "Mr. Graves", stat: "Human, Spy — Steward", bio: "A gaunt, impeccably polite majordomo who manages village disputes, collects rents, and secretly reports to the hidden society at Malory Towers." }
+        ],
+        special: null,
+        hookType: "Secret Allegiance", hook: "Mr. Graves secretly reports to the hidden society at Malory Towers while Lord Blackmore funds private expeditions into the wood.",
+        summary: "Grieving Noble; Mr. Graves reports secretly to Malory Towers."
+      },
+      {
+        id: 9, name: "The Salt-Hook Wharf & Fishmonger", type: "Wharf & Smokehouse", category: "wharf", vibe: "wharf",
+        district: "Tidal Creek Mouth", tagline: "Tarred pilings, salting vats & smokehouse",
+        coords: { x: 312, y: 356 },
+        place: "Tarred timber pilings jutting into a fog-shrouded tidal creek where the river meets the sea, flanked by stone salting-vats, drying racks of herring, and a weathered smokehouse.",
+        npcs: [{ name: "Captain Silas Crabbe", stat: "Human, Veteran", bio: "A weathered, salt-bearded former coastal trader with a gimpy leg and a long spyglass. Oversees Oakhaven's fishing smacks and ferries cargo along the coast toward Malory Towers." }],
+        special: null,
+        hookType: "Gothic Hook", hook: "Fishermen haul up pale, blind eels and knotted blackthorn roots in their nets near the marsh inlets—and swear they hear a school bell ringing beneath the tide.",
+        summary: "Wharf & smokehouse; blind eels, roots & sunken school bell."
+      },
+      {
+        id: 10, name: "The Rope & Pitch Chandlery", type: "Shipwright & Rope-Walk", category: "wharf", vibe: "wharf",
+        district: "Shingle Bank", tagline: "Rope-walk shed & boat slipway",
+        coords: { x: 365, y: 378 },
+        place: "A long, low timber shed along the shingle bank where hemp fibers are twisted into thick hawsers, paired with a small slipway for patching hulls and caulking seams with pine pitch.",
+        npcs: [{ name: "Maren Tidewater", stat: "Half-Elf, Commoner", bio: "A quiet, grease-stained boatwright who sells grappling hooks, hempen rope, tarred canvas, lanterns, and small rowboats." }],
+        special: { title: "Nautical Gear", text: "Grappling hooks, hempen rope, tarred canvas, lanterns, and small rowboats." },
+        hookType: "Plot Hook", hook: "Maren is missing three coils of silver-threaded mooring line—stolen from her locked shed on the night the last Malory Towers pupil vanished into the marshes.",
+        summary: "Shipwright; 3 coils of silver-threaded mooring line stolen."
+      },
+      {
+        id: 11, name: "The Brine-Pan & Saltworks", type: "Saltworks", category: "wharf", vibe: "wharf",
+        district: "South Salt Flats", tagline: "Evaporation pans & peat-fired boiling houses",
+        coords: { x: 432, y: 392 },
+        place: "Shallow stone evaporation pans and peat-fired boiling houses on the salt flats just south of the wharf, producing coarse sea salt essential for preserving fish and meats.",
+        npcs: [{ name: "Old Hobb & Fenna Salt", stat: "Humans, Commoners", bio: "A hunched, coughing salt-boiler and his sharp-eyed granddaughter." }],
+        special: { title: "Folk Ward — Blessed Pan-Salt", text: "Villagers quietly buy pocket-pouches of 'blessed pan-salt' from Fenna as a folk ward against fey glamour and spirits." },
+        hookType: null, hook: null,
+        summary: "Saltworks; sells 'blessed pan-salt' against fey glamour."
+      },
+      {
+        id: 12, name: "The Millstone & Sluice", type: "Watermill & Granary", category: "craft", vibe: "village",
+        district: "River Bend", tagline: "Stone watermill & guarded granary",
+        coords: { x: 482, y: 256 },
+        place: "A stone watermill straddling the fast-flowing river between the forest edge and the wharf, its great mossy wheel groaning day and night as it grinds grain from Cherry Tree Farm.",
+        npcs: [{ name: "Walter Grist", stat: "Human, Commoner", bio: "A flour-coated, hard-of-hearing miller who keeps two fierce mastiffs to guard the granary from river rats and woodland scavengers." }],
+        special: null,
+        hookType: "Plot Hook", hook: "Walter recently found thick, tangled roots wedged in the millwheel's paddles—roots that bled dark sap when hacked free with an axe.",
+        summary: "Watermill; bleeding roots wedged in millwheel paddles."
+      },
+      {
+        id: 13, name: "The Bark & Hide Tannery", type: "Tannery & Trapper", category: "craft", vibe: "wharf",
+        district: "Downwind River Bank", tagline: "Oak-bark vats, lime pits & curing lofts",
+        coords: { x: 446, y: 306 },
+        place: "Set downwind at the edge of town near the river bend due to the pungent smell of oak-bark vats, lime pits, and curing hides.",
+        npcs: [{ name: "Gideon Pell", stat: "Human, Scout", bio: "A gaunt, taciturn tanner and trapper who buys pelts from local hunters and crafts heavy oiled cloaks, leather boots, and saddlebags." }],
+        special: { title: "Leatherwork", text: "Crafts heavy oiled cloaks, leather boots, and saddlebags." },
+        hookType: "Gothic Hook", hook: "Gideon has a locked back room containing the pelt of an unnaturally large, silver-furred wolf-like creature found half-drowned in the marsh reedbeds years ago.",
+        summary: "Tannery; locked back room holds giant silver-furred pelt."
+      },
+      {
+        id: 14, name: "The Cooper & Wheelwright", type: "Casks & Carts", category: "craft", vibe: "village",
+        district: "Timber Yard", tagline: "Cask makers & cartwrights",
+        coords: { x: 315, y: 254 },
+        place: "A busy timber yard stacked with seasoned oak staves, iron barrel hoops, and spoked cartwheels, smelling of fresh wood shavings.",
+        npcs: [{ name: "Tobias Hooper", stat: "Dwarf, Commoner", bio: "Torin Blackwood's cousin, who builds salted-fish casks for the wharf, cider barrels for Cherry Tree Farm, and maintains the sturdy carts that make the four-hour run to Malory Towers." }],
+        special: null,
+        hookType: "Plot Hook", hook: "Tobias repairs the school supply cart every fortnight and knows which driver last made the cliff-road run—and what strange passengers rode back.",
+        summary: "Casks & carts; knows Malory Towers cart drivers & passengers."
+      },
+      {
+        id: 15, name: "The Bell-Wether Stables & Livery", type: "Stables & Livery", category: "craft", vibe: "village",
+        district: "Beside The Lantern & Trough", tagline: "Draft horses, mules & carts",
+        coords: { x: 262, y: 258 },
+        place: "A stout timber stable-yard beside the village inn, housing draft horses, pack mules, and covered carrier carts for the coastal road.",
+        npcs: [{ name: "Nell Bridle", stat: "Human, Commoner", bio: "A brisk, no-nonsense stablemistress who rents horses, mules, and carts to travelers." }],
+        special: { title: "Mount & Transport Rentals", text: "Draft horses, pack mules, and covered carrier carts for the coastal road." },
+        hookType: "Omen", hook: "Nell's horses flatly refuse to step within a hundred paces of the Enchanted Wood's boundary ditch.",
+        summary: "Stables; horses refuse to near Enchanted Wood ditch."
+      },
+      {
+        id: 16, name: "The Weaver & Dyer's Loft", type: "Weavers & Tailors", category: "craft", vibe: "village",
+        district: "Upper River Lane", tagline: "Looms, dye vats & uniform tailoring",
+        coords: { x: 405, y: 185 },
+        place: "An upper-story timber workshop overlooking the river, hung with skeins of wool dyed in deep indigo, madder red, and bog-myrtle green.",
+        npcs: [{ name: "Agnes & Maeve Spindle", stat: "Humans, Commoners", bio: "Twin elderly sisters who spin wool from Cherry Tree Farm and weave heavy weatherproof cloaks and Malory Towers school uniforms." }],
+        special: null,
+        hookType: "Gothic Hook", hook: "The sisters weave tiny protective knots into the hems of every Malory Towers cloak—and noticed that the cloaks recovered from the edge of the marshes had those knots neatly cut out.",
+        summary: "Weavers; protective knots cut from marsh-found cloaks."
+      },
+      {
+        id: 17, name: "Cherry Tree Farm", type: "Homestead & Druid Hub", category: "outlying", vibe: "forest",
+        district: "20 Min East • Bordering Blackthorn Ditch", tagline: "Gnarled cherry orchards & blighted harvest",
+        coords: { x: 658, y: 278 },
+        place: "A walled medieval farmstead surrounded by gnarled, ancient cherry orchards and rolling sheep pastures just a stone's throw from the boundary ditch of the Enchanted Wood.",
+        npcs: [
+          { name: "Thomas & Edith Appleby", stat: "Humans, Commoners", bio: "Hardworking farmers whose autumn harvest has soured—cherries withered on the bough, and apples split open with black cores." },
+          { name: "Tammylan the Wild Man", stat: "Fey-Touched Human, Druid", bio: "An antler-crowned, moss-clad Druid ally dwelling in a hillside stone bothy near the orchard. Knows animal whistles, woodland lore, and marsh/root sign." },
+          { name: "Jo, Bessie & Fanny", stat: "Missing Children", bio: "Vanished into the Enchanted Wood via the Faraway Tree while gathering blackberries, leaving behind a dropped wicker basket and three humming silver acorns." }
+        ],
+        special: { title: "Clues Left Behind", text: "A dropped wicker basket containing three humming silver acorns; apples split open with black cores." },
+        hookType: "Disappearance Thread #1", hook: "Jo, Bessie, and Fanny vanished toward the Faraway Tree, leaving three humming silver acorns.",
+        summary: "Blighted orchard; Tammylan Druid; missing children's acorns."
+      },
+      {
+        id: 18, name: "Malory Towers", type: "Abbey Boarding School", category: "outlying", vibe: "abbey",
+        district: "4-Hour Cart SW • Jagged Coastal Cliffs", tagline: "Forbidding medieval abbey atop sea cliffs",
+        coords: { x: 58, y: 442 },
+        place: "A forbidding, windswept medieval abbey converted into a boarding school atop jagged sea cliffs four hours by cart along the coastal road. Pupils have been walking out into the surrounding marshes and vanishing into a hidden root system.",
+        npcs: [
+          { name: "Lady Gwendolyn Grayling", stat: "Human, Archmage/Noble", bio: "Stern, silver-haired Headmistress and secret leader of the Keepers of the Cliff-Gate, an ancient order trying to hold back the magic of the Faraway Tree." },
+          { name: "Mam'zelle Rougier", stat: "Human, Commoner", bio: "A dramatic language and etiquette mistress completely oblivious to the occult—offering classic Blyton levity." },
+          { name: "Master Craven", stat: "Human, Warlock/Mage", bio: "A pale, soft-spoken new Latin and natural philosophy tutor who arrived from the capital asking about 'the ladder above the clouds' right before the vanishings escalated." }
+        ],
+        special: { title: "Keepers of the Cliff-Gate", text: "Ancient order secretly led by Lady Gwendolyn Grayling to hold back the Faraway Tree's encroaching magic." },
+        hookType: "Disappearance Thread #2", hook: "Pupils vanish into a hidden root system beneath the marshes—escalating right after Master Craven arrived asking about 'the ladder above the clouds.'",
+        summary: "Cliffside abbey school; Keepers of the Cliff-Gate; Master Craven."
+      }
+    ];
+
+    // =========================================================================
+    // 2. CHARACTERS ROSTER (7 ILLUSTRATED INLINE SVG PORTRAITS)
+    // =========================================================================
+    const CHARACTERS_DATA = [
+      {
+        name: "Moon-Face", role: "Fey Entity of the Faraway Tree",
+        voice: "Cheerful, sing-song, slightly echoing—like laughter heard across deep water.",
+        quote: "“Up the boughs and past the fog! Bring me a name you no longer use, and I’ll show you which land sits atop the ladder tonight—he-he!”",
+        secret: "Moon-Face is sheltering Jo, Bessie, and Fanny from something darker climbing up from the roots—yet he expects a Fey Bargain in return for releasing them.",
+        svg: `<svg viewBox="0 0 120 120" width="100%" height="100%"><rect width="120" height="120" fill="#0d1412"/><circle cx="60" cy="54" r="38" fill="#182621"/><path d="M22,120 Q60,88 98,120 Z" fill="#151b18" stroke="#6b8072" stroke-width="1.5"/><circle cx="60" cy="52" r="24" fill="#ece6d8"/><circle cx="71" cy="48" r="21" fill="#182621" opacity="0.22"/><circle cx="51" cy="49" r="3.2" fill="#d4a359"/><circle cx="69" cy="49" r="3.2" fill="#d4a359"/><path d="M48,60 Q60,70 72,60" fill="none" stroke="#182621" stroke-width="2.5" stroke-linecap="round"/></svg>`
+      },
+      {
+        name: "Tammylan the Wild Man", role: "Fey-Touched Human, Druid Ally",
+        voice: "Low, unhurried, punctuated by soft bird-whistles and pauses to listen to the wind.",
+        quote: "“The cherries withered first, then the roots began to drink salt water. Do not step over the blackthorn ditch without cold iron in your pocket.”",
+        secret: "Tammylan once walked the branches of the Faraway Tree in his youth. He knows the hidden marsh-root tunnels connect directly beneath Malory Towers.",
+        svg: `<svg viewBox="0 0 120 120" width="100%" height="100%"><rect width="120" height="120" fill="#101a14"/><path d="M42,40 L28,18 M34,27 L22,26 M78,40 L92,18 M86,27 L98,26" stroke="#c9b796" stroke-width="3" stroke-linecap="round"/><path d="M20,120 Q60,82 100,120 Z" fill="#233829" stroke="#6b8072" stroke-width="1.5"/><circle cx="60" cy="58" r="20" fill="#cbb394"/><path d="M40,62 Q60,92 80,62 Q60,72 40,62 Z" fill="#3a453b"/><circle cx="53" cy="54" r="2.2" fill="#141c16"/><circle cx="67" cy="54" r="2.2" fill="#141c16"/></svg>`
+      },
+      {
+        name: "Lady Gwendolyn Grayling", role: "Headmistress & Archmage (Malory Towers)",
+        voice: "Crisp, commanding boarding-school authority—cool under pressure, never raises her voice.",
+        quote: "“Malory Towers has guarded this cliff-gate for three centuries. Whatever stirs in the marshes will not claim another pupil under my watch.”",
+        secret: "Secret leader of the Keepers of the Cliff-Gate. She suspects Master Craven is sabotaging the wards and uses Mr. Graves in Oakhaven as her informant.",
+        svg: `<svg viewBox="0 0 120 120" width="100%" height="100%"><rect width="120" height="120" fill="#11161f"/><path d="M22,120 L38,82 L82,82 L98,120 Z" fill="#1c2436" stroke="#8faab8" stroke-width="1.5"/><circle cx="60" cy="54" r="20" fill="#dfd2be"/><path d="M38,54 Q40,26 60,28 Q80,26 82,54 Q72,38 60,40 Q48,38 38,54 Z" fill="#cfd6de"/><circle cx="53" cy="54" r="2" fill="#1b222e"/><circle cx="67" cy="54" r="2" fill="#1b222e"/><polygon points="60,86 65,93 60,100 55,93" fill="#d4a359"/></svg>`
+      },
+      {
+        name: "Torin Blackwood", role: "Dwarf Veteran Blacksmith",
+        voice: "Gruff, clipped northern cadence; taps his hammer rhythmically while thinking.",
+        quote: "“Steel won’t bite the things that walk out of that wood. Bring me silver coins or old family spoons, and I’ll coat your blades by dawn.”",
+        secret: "Lost his eye to a fey thorn-wraith years ago. Keeps a hidden stash of pure Cold Iron nails beneath his anvil for emergencies.",
+        svg: `<svg viewBox="0 0 120 120" width="100%" height="100%"><rect width="120" height="120" fill="#1c110d"/><circle cx="60" cy="110" r="45" fill="#d4a359" opacity="0.22"/><path d="M18,120 Q60,84 102,120 Z" fill="#2b211c"/><circle cx="60" cy="55" r="21" fill="#c99c7c"/><path d="M39,60 Q60,98 81,60 Z" fill="#595d61"/><line x1="40" y1="45" x2="78" y2="57" stroke="#141414" stroke-width="2.5"/><circle cx="52" cy="50" r="4.5" fill="#141414"/><circle cx="68" cy="52" r="2.2" fill="#141414"/></svg>`
+      },
+      {
+        name: "Lady Beatrice 'Bea' Vance", role: "Retired Knight & Armourer",
+        voice: "Brisk, practical sergeant's tone; fiercely protective of Oakhaven's folk.",
+        quote: "“Don’t laugh at the bell, traveler. When the fog swallows you whole, a chime in the dark is the only way your friends will find your bones.”",
+        secret: "Privately trains the village watch every Sunday because she doesn't trust Lord Blackmore's mercenaries to defend Oakhaven.",
+        svg: `<svg viewBox="0 0 120 120" width="100%" height="100%"><rect width="120" height="120" fill="#141816"/><path d="M22,120 L34,84 L86,84 L98,120 Z" fill="#3a4245" stroke="#9bb0a2" stroke-width="1.5"/><circle cx="60" cy="54" r="19" fill="#d6b498"/><path d="M41,50 Q44,28 60,30 Q76,28 79,50 Z" fill="#4f5459"/><line x1="65" y1="46" x2="72" y2="62" stroke="#9e3636" stroke-width="1.8"/><circle cx="53" cy="53" r="2" fill="#141414"/><circle cx="67" cy="53" r="2" fill="#141414"/><circle cx="60" cy="88" r="5" fill="#d4a359"/></svg>`
+      },
+      {
+        name: "Lord Alistair Blackmore", role: "Grieving Noble (Oakhaven Hall)",
+        voice: "Hollow, aristocratic, haunted—pauses frequently to gaze toward the forest ridge.",
+        quote: "“Ten autumns since my wife stepped into that mist. Let the villagers grumble at my taxes—I will tear that cursed wood open to its roots.”",
+        secret: "Unaware that his own steward Mr. Graves reports to Malory Towers. His private expeditions recently disturbed an ancient root-ward near the ditch.",
+        svg: `<svg viewBox="0 0 120 120" width="100%" height="100%"><rect width="120" height="120" fill="#121316"/><path d="M20,120 L38,80 L82,80 L100,120 Z" fill="#17171a" stroke="#6c757d" stroke-width="1.4"/><ellipse cx="60" cy="53" rx="17" ry="21" fill="#ded6c8"/><path d="M43,48 Q45,26 60,28 Q75,26 77,48 Q68,36 60,38 Q52,36 43,48 Z" fill="#2a2d34"/><circle cx="53" cy="53" r="2" fill="#141414"/><circle cx="67" cy="53" r="2" fill="#141414"/><path d="M52,64 Q60,61 68,64" fill="none" stroke="#3a3a3a" stroke-width="1.6"/></svg>`
+      },
+      {
+        name: "Master Craven", role: "Warlock / Latin Tutor (Malory Towers)",
+        voice: "Soft-spoken, overly polite, with a slight theatrical drawl.",
+        quote: "“A fascinating local myth—this 'ladder above the clouds.' Tell me, have any of the village elders ever seen what climbs down it?”",
+        secret: "Secretly communicating with an entity beneath the marsh roots. He cut the protective knots from the pupils' cloaks so the bog-roots could lure them out.",
+        svg: `<svg viewBox="0 0 120 120" width="100%" height="100%"><rect width="120" height="120" fill="#120d14"/><path d="M24,120 L40,80 L80,80 L96,120 Z" fill="#141418" stroke="#9e3636" stroke-width="1.2"/><ellipse cx="60" cy="54" rx="17" ry="22" fill="#dfd8cc"/><path d="M43,48 Q48,26 60,28 Q72,26 77,48 Q68,36 60,38 Q52,36 43,48 Z" fill="#18181c"/><circle cx="53" cy="53" r="2.2" fill="#9e3636"/><circle cx="67" cy="53" r="2.2" fill="#9e3636"/></svg>`
+      }
+    ];
+
+    // =========================================================================
+    // 3. SESSION 1 CLUES, ROADMAP & PROPS DATA
+    // =========================================================================
+    const SESSION_CLUES = [
+      { id: "c1", title: "Pip at The Hearth & Crumb", detail: "Heard children singing nursery rhymes from inside the central well at midnight." },
+      { id: "c2", title: "Torin Blackwood (Anvil & Thorn)", detail: "Can silver-plate weapons or forge Cold Iron needed against Faraway Tree creatures." },
+      { id: "c3", title: "Master Eldrin (The Amber Vial)", detail: "Sells Silver-Tallow Candles (suppress fey illusions within 15 ft.) and buys curios." },
+      { id: "c4", title: "Gideon Pell (Bark & Hide Tannery)", detail: "Locked back room holds a giant silver-furred wolf pelt matching Barnaby's fence snags." },
+      { id: "c5", title: "Sister Agnes (Sanctuary of the Pantheon)", detail: "Shows her Lunar Nightmare Journal recording shared dreams of a tree, bell, and smiling face." }
+    ];
+
+    const ROADMAP_ITEMS = [
+      { id: "r1", folder: "Session one plan/", title: "Finalize Session 1 Script", desc: "Add 2-3 custom dialogue lines for the Applebys and an opening encounter map." },
+      { id: "r2", folder: "NPC List/Moon face/", title: "Flesh Out Moon-Face & Villains", desc: "Define Moon-Face's exact Fey Bargain rules and Master Craven's hidden stats." },
+      { id: "r3", folder: "Character ideas/", title: "Create Player Welcome Sheet", desc: "Write 5 character background hooks tying players to Oakhaven or Malory Towers." },
+      { id: "r4", folder: "Magic items/", title: "Design Folk-Horror Magic Items", desc: "Stat out the 3 Humming Silver Acorns, Cold-Iron Lanterns, and Blessed Pan-Salt." },
+      { id: "r5", folder: "Lore/ & Plot ideas/", title: "Map the Faraway Tree & Marsh Roots", desc: "Decide what dark land currently sits atop the ladder above the clouds." },
+      { id: "r6", folder: "Visuals & Audio", title: "Generate Custom AI Portraits", desc: "Swap SVG portraits for AI-generated folk-horror paintings whenever ready." }
+    ];
+
+    const PROPS_CONTENT = {
+      notice: `
+        <div style="text-align:center; border-bottom:2px solid #4a3621; padding-bottom:10px; margin-bottom:14px;">
+          <div style="font-size:0.7rem; font-weight:800; letter-spacing:0.2em; color:#7a2e2e;">BY ORDER OF OAKHAVEN HALL</div>
+          <h3 class="font-serif" style="font-size:1.5rem; margin-top:4px;">MISSING CHILDREN</h3>
+        </div>
+        <p style="font-size:0.9rem; margin-bottom:10px;"><strong>JO, BESSIE, and FANNY</strong> — last seen near the eastern cherry orchards of Cherry Tree Farm gathering blackberries before dusk.</p>
+        <p style="font-size:0.88rem; margin-bottom:14px;">Only a dropped wicker basket and <strong>three silver acorns</strong> were recovered near the Blackthorn Boundary Ditch. Keep iron lanterns lit until dawn and <em>never</em> follow voices calling from the fog.</p>
+        <div style="background:rgba(36,27,18,0.1); border:1px solid rgba(74,54,33,0.4); border-radius:10px; padding:10px; text-align:center; font-weight:700; font-size:0.85rem;">
+          REWARD: 50 Silver Pieces &amp; Safe Passage<br/><span style="font-weight:400; font-size:0.76rem;">Report any sign to Mr. Graves at Oakhaven Hall</span>
+        </div>`,
+      journal: `
+        <div style="border-bottom:1px solid #5e4830; padding-bottom:8px; margin-bottom:12px;">
+          <div style="font-size:0.7rem; font-weight:700; text-transform:uppercase; color:#5e4830;">Sanctuary of the Pantheon • Archive</div>
+          <h3 class="font-serif" style="font-size:1.25rem;">Sister Agnes’s Lunar Nightmare Journal</h3>
+        </div>
+        <div class="handwriting" style="display:flex; flex-direction:column; gap:12px;">
+          <p>“14th of Autumn — Three nights before the full moon. Seven villagers dreamed the exact same dream: a hollow oak taller than the clouds, its roots drinking salt water beneath Oakhaven.”</p>
+          <p>“16th of Autumn — Young Pip Bunce woke weeping. He swore he heard a brass school bell ringing under the tide, and saw a pale, smiling round face peering down from the top of a wooden ladder.”</p>
+          <p style="color:#7a2e2e;">“Note: Do not let the children near the central well after dusk.”</p>
+        </div>`,
+      letter: `
+        <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #5e4830; padding-bottom:8px; margin-bottom:12px;">
+          <span style="font-size:0.72rem; font-weight:700; text-transform:uppercase; color:#7a2e2e;">Intercepted • Broken Wax Seal</span>
+          <span style="width:24px; height:24px; border-radius:50%; background:#7a2e2e; color:#f4ead4; font-size:0.7rem; font-weight:800; display:flex; align-items:center; justify-content:center;">G</span>
+        </div>
+        <div class="handwriting" style="display:flex; flex-direction:column; gap:10px;">
+          <p>My Lady Gwendolyn,</p>
+          <p>Lord Blackmore grows reckless with his expeditions into the ditch, yet a graver threat sits under your own roof. Your new Latin tutor, <strong>Master Craven</strong>, has been asking the cart-drivers about the <em>root-gate</em> beneath the marshes.</p>
+          <p>Three coils of silver-threaded line vanished from the wharf last night. Double the watch on the cliff road.</p>
+          <p style="text-align:right; font-weight:700;">— Your obedient servant, Mr. Graves</p>
+        </div>`
+    };
+
+    function getSceneBannerSvg(vibe) {
+      if (vibe === 'wharf') return `<svg viewBox="0 0 400 112" preserveAspectRatio="xMidYMid slice" width="100%" height="100%"><rect width="400" height="112" fill="#0d171c"/><circle cx="320" cy="30" r="16" fill="#ece6d8" opacity="0.22"/><path d="M0,74 Q100,68 200,76 T400,72 L400,112 L0,112 Z" fill="#12262e"/><path d="M40,112 L40,64 L190,64 L190,112 M70,64 L70,112 M130,64 L130,112" stroke="#2c241d" stroke-width="5" fill="none"/><circle cx="182" cy="54" r="4" fill="#d4a359"/></svg>`;
+      if (vibe === 'forest') return `<svg viewBox="0 0 400 112" preserveAspectRatio="xMidYMid slice" width="100%" height="100%"><rect width="400" height="112" fill="#0c140f"/><path d="M60,112 L60,26 M60,50 L35,32 M160,112 L160,16 M160,46 L130,26 M310,112 L310,24 M310,56 L285,34" stroke="#213327" stroke-width="6" stroke-linecap="round"/><ellipse cx="200" cy="98" rx="180" ry="20" fill="#6b8072" opacity="0.2"/></svg>`;
+      if (vibe === 'abbey') return `<svg viewBox="0 0 400 112" preserveAspectRatio="xMidYMid slice" width="100%" height="100%"><rect width="400" height="112" fill="#0f121a"/><circle cx="80" cy="30" r="15" fill="#ece6d8" opacity="0.22"/><path d="M180,112 L210,66 L230,66 L230,28 L245,14 L260,28 L260,62 L290,62 L290,34 L305,20 L320,34 L320,112 Z" fill="#1d222e"/><rect x="242" y="38" width="6" height="12" fill="#d4a359"/><rect x="302" y="42" width="6" height="12" fill="#d4a359"/></svg>`;
+      if (vibe === 'manor') return `<svg viewBox="0 0 400 112" preserveAspectRatio="xMidYMid slice" width="100%" height="100%"><rect width="400" height="112" fill="#121417"/><path d="M110,112 L110,50 L150,32 L250,32 L290,50 L290,112 Z" fill="#1f2426"/><rect x="145" y="58" width="12" height="16" fill="#d4a359" opacity="0.7"/><rect x="243" y="58" width="12" height="16" fill="#d4a359" opacity="0.7"/></svg>`;
+      return `<svg viewBox="0 0 400 112" preserveAspectRatio="xMidYMid slice" width="100%" height="100%"><rect width="400" height="112" fill="#121714"/><path d="M30,112 L30,60 L85,36 L140,60 L140,112 Z M220,112 L220,52 L285,28 L350,52 L350,112 Z" fill="#1d241f"/><rect x="75" y="72" width="16" height="18" fill="#d4a359" opacity="0.75"/><rect x="275" y="68" width="18" height="20" fill="#d4a359" opacity="0.7"/><circle cx="180" cy="66" r="5" fill="#e8bc74"/></svg>`;
+    }
+
+    // =========================================================================
+    // 4. STATE & PERSISTENCE
+    // =========================================================================
+    let isDmMode = true;
+    let activeTab = 'map';
+    let activeCategory = 'all';
+    let activeView = 'cards';
+    let searchQuery = '';
+    let activeModalId = null;
+    let autoResetZoom = false;
+    let houndHp = 32;
+    const HOUND_MAX = 32;
+    let diceHistory = [];
+
+    let visitedSet = new Set();
+    let cluesSet = new Set();
+    let roadmapSet = new Set();
+    let savedChatUrl = DEFAULT_CHAT_URL;
+
+    try {
+      const savedTheme = localStorage.getItem('ww_theme');
+      if (savedTheme === 'light' || savedTheme === 'dark') {
+        document.documentElement.setAttribute('data-theme', savedTheme);
+      }
+      const v = localStorage.getItem('ww_visited');
+      if (v) visitedSet = new Set(JSON.parse(v));
+      const c = localStorage.getItem('ww_clues');
+      if (c) cluesSet = new Set(JSON.parse(c));
+      const r = localStorage.getItem('ww_roadmap');
+      if (r) roadmapSet = new Set(JSON.parse(r));
+      const u = localStorage.getItem('ww_chat_url');
+      if (u) savedChatUrl = u;
+      const ar = localStorage.getItem('ww_auto_reset_zoom');
+      if (ar === 'true') autoResetZoom = true;
+    } catch (e) {}
+
+    function saveState() {
+      try {
+        localStorage.setItem('ww_visited', JSON.stringify([...visitedSet]));
+        localStorage.setItem('ww_clues', JSON.stringify([...cluesSet]));
+        localStorage.setItem('ww_roadmap', JSON.stringify([...roadmapSet]));
+        localStorage.setItem('ww_auto_reset_zoom', String(autoResetZoom));
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // 5. ISOLATED ZOOMABLE & PANNABLE MAP ENGINE (TOUCH PINCH + MOUSE + DRAG)
+    // =========================================================================
+    const mapState = {
+      scale: 1,
+      minScale: 1,
+      maxScale: 3.5,
+      x: 0,
+      y: 0,
+      isDragging: false,
+      moved: false,
+      downPinId: null,
+      startX: 0,
+      startY: 0,
+      originX: 0,
+      originY: 0,
+      pointers: new Map(),
+      lastPinchDist: 0
+    };
+
+    const mapViewport = document.getElementById('mapViewport');
+    const mapStage = document.getElementById('mapStage');
+    const zoomLevelBadge = document.getElementById('zoomLevelBadge');
+
+    function clampPan() {
+      const rect = mapViewport.getBoundingClientRect();
+      const maxPanX = Math.max(0, (rect.width * (mapState.scale - 1)) / 2 + 60);
+      const maxPanY = Math.max(0, (rect.height * (mapState.scale - 1)) / 2 + 60);
+      if (mapState.scale <= 1.01) {
+        mapState.x = 0;
+        mapState.y = 0;
+      } else {
+        mapState.x = Math.min(maxPanX, Math.max(-maxPanX, mapState.x));
+        mapState.y = Math.min(maxPanY, Math.max(-maxPanY, mapState.y));
+      }
+    }
+
+    function applyMapTransform() {
+      clampPan();
+      mapStage.style.transform = `translate(${mapState.x}px, ${mapState.y}px) scale(${mapState.scale})`;
+      mapStage.style.transformOrigin = 'center center';
+      zoomLevelBadge.textContent = `${Math.round(mapState.scale * 100)}%`;
+    }
+
+    function zoomBy(delta) {
+      mapState.scale = Math.min(mapState.maxScale, Math.max(mapState.minScale, mapState.scale + delta));
+      applyMapTransform();
+    }
+
+    function resetMap(smooth = false) {
+      if (smooth) {
+        mapStage.classList.add('smooth-reset');
+        setTimeout(() => mapStage.classList.remove('smooth-reset'), 340);
+      }
+      mapState.scale = 1;
+      mapState.x = 0;
+      mapState.y = 0;
+      applyMapTransform();
+    }
+
+    function initMapInteractions() {
+      // Wheel Zoom (Desktop)
+      mapViewport.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const delta = e.deltaY < 0 ? 0.25 : -0.25;
+        zoomBy(delta);
+      }, { passive: false });
+
+      // Pointer Events for unified Mouse Drag + Touch Pan + Two-Finger Pinch
+      mapViewport.addEventListener('pointerdown', (e) => {
+        if (e.target.closest('.map-controls')) return;
+        const pinEl = e.target.closest('.map-pin');
+        mapViewport.setPointerCapture(e.pointerId);
+        mapState.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+        if (mapState.pointers.size === 1) {
+          mapState.downPinId = pinEl ? Number(pinEl.dataset.id) : null;
+          mapState.isDragging = true;
+          mapState.moved = false;
+          mapState.startX = e.clientX;
+          mapState.startY = e.clientY;
+          mapState.originX = mapState.x;
+          mapState.originY = mapState.y;
+          mapViewport.classList.add('dragging');
+        } else if (mapState.pointers.size === 2) {
+          mapState.isDragging = false;
+          mapState.downPinId = null;
+          const pts = [...mapState.pointers.values()];
+          mapState.lastPinchDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+        }
+      });
+
+      mapViewport.addEventListener('pointermove', (e) => {
+        if (!mapState.pointers.has(e.pointerId)) return;
+        mapState.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+        if (mapState.pointers.size === 2) {
+          const pts = [...mapState.pointers.values()];
+          const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+          if (mapState.lastPinchDist > 0) {
+            const ratio = dist / mapState.lastPinchDist;
+            mapState.scale = Math.min(mapState.maxScale, Math.max(mapState.minScale, mapState.scale * ratio));
+            applyMapTransform();
+          }
+          mapState.lastPinchDist = dist;
+          mapState.moved = true;
+        } else if (mapState.isDragging) {
+          const dx = e.clientX - mapState.startX;
+          const dy = e.clientY - mapState.startY;
+          if (mapState.moved || Math.hypot(dx, dy) >= 12) {
+            mapState.moved = true;
+            mapState.x = mapState.originX + dx;
+            mapState.y = mapState.originY + dy;
+            applyMapTransform();
+          }
+        }
+      });
+
+      const endPointer = (e) => {
+        const wasTap = !mapState.moved && mapState.pointers.size === 1;
+        const tappedPinId = mapState.downPinId;
+        mapState.pointers.delete(e.pointerId);
+        if (mapState.pointers.size < 2) mapState.lastPinchDist = 0;
+        if (mapState.pointers.size === 0) {
+          mapState.isDragging = false;
+          mapState.downPinId = null;
+          mapViewport.classList.remove('dragging');
+        }
+        // Distinguish tap (<12px movement) from drag to reliably open pin modal
+        if (wasTap) {
+          if (tappedPinId !== null) {
+            openLocationModal(tappedPinId);
+          } else {
+            const hitEl = document.elementFromPoint(e.clientX, e.clientY);
+            const pin = hitEl && hitEl.closest('.map-pin');
+            if (pin) openLocationModal(Number(pin.dataset.id));
+          }
+        }
+      };
+
+      mapViewport.addEventListener('pointerup', endPointer);
+      mapViewport.addEventListener('pointercancel', endPointer);
+
+      // Floating Control Buttons
+      document.getElementById('zoomInBtn').addEventListener('click', () => zoomBy(0.45));
+      document.getElementById('zoomOutBtn').addEventListener('click', () => zoomBy(-0.45));
+      document.getElementById('zoomResetBtn').addEventListener('click', () => resetMap(true));
+      document.getElementById('fullscreenMapBtn').addEventListener('click', () => {
+        const isFs = mapViewport.classList.toggle('fullscreen-map');
+        document.getElementById('fullscreenMapBtn').textContent = isFs ? '✕' : '⛶';
+        applyMapTransform();
+      });
+    }
+
+    // =========================================================================
+    // 6. LOCATION FILTERING, MAP PINS & MODAL RENDERING
+    // =========================================================================
+    function getFilteredLocations() {
+      return GAZETTEER_DATA.filter((loc) => {
+        if (activeCategory !== 'all' && loc.category !== activeCategory) return false;
+        if (!searchQuery.trim()) return true;
+        const q = searchQuery.toLowerCase();
+        const npcStr = loc.npcs.map((n) => `${n.name} ${n.stat} ${n.bio}`).join(' ').toLowerCase();
+        const hookStr = isDmMode ? `${loc.hookType || ''} ${loc.hook || ''}`.toLowerCase() : '';
+        return (
+          loc.name.toLowerCase().includes(q) ||
+          loc.type.toLowerCase().includes(q) ||
+          loc.district.toLowerCase().includes(q) ||
+          loc.place.toLowerCase().includes(q) ||
+          npcStr.includes(q) ||
+          hookStr.includes(q)
+        );
+      });
+    }
+
+    function renderMapPins(filteredIds) {
+      const layer = document.getElementById('mapPinsLayer');
+      const set = new Set(filteredIds);
+      const filtering = activeCategory !== 'all' || searchQuery.trim() !== '';
+
+      layer.innerHTML = GAZETTEER_DATA.map((loc) => {
+        const isMatch = set.has(loc.id);
+        const isVisited = visitedSet.has(loc.id);
+        const fill = isVisited ? '#2e7d52' : loc.category === 'outlying' ? '#a63636' : loc.category === 'wharf' ? '#4a7068' : '#d4a359';
+        const txt = isVisited || loc.category === 'outlying' || loc.category === 'wharf' ? '#ffffff' : '#121512';
+        const opacity = filtering && !isMatch ? '0.25' : '1';
+        let label = '';
+        if (loc.id === 17) label = `<text x="${loc.coords.x}" y="${loc.coords.y + 24}" fill="var(--map-label-strong)" font-family="Georgia, serif" font-size="10" font-weight="700" text-anchor="middle">17. CHERRY TREE FARM</text>`;
+        if (loc.id === 18) label = `<text x="${loc.coords.x}" y="${loc.coords.y - 16}" fill="var(--map-label-strong)" font-family="Georgia, serif" font-size="10" font-weight="700" text-anchor="middle">18. MALORY TOWERS</text>`;
+
+        return `
+          <g class="map-pin" data-id="${loc.id}" opacity="${opacity}" role="button" tabindex="0">
+            <circle cx="${loc.coords.x}" cy="${loc.coords.y}" r="18" fill="${fill}" fill-opacity="0.18" />
+            <circle class="pin-core" cx="${loc.coords.x}" cy="${loc.coords.y}" r="10.5" fill="${fill}" stroke="#0f1412" stroke-width="1.8" />
+            <text x="${loc.coords.x}" y="${loc.coords.y + 3.5}" fill="${txt}" font-family="sans-serif" font-size="9.5" font-weight="800" text-anchor="middle" pointer-events="none">${loc.id}</text>
+            ${label}
+          </g>`;
+      }).join('');
+    }
+
+    function renderLocations() {
+      const filtered = getFilteredLocations();
+      renderMapPins(filtered.map((l) => l.id));
+      document.getElementById('visitedBadge').textContent = `${visitedSet.size} / ${GAZETTEER_DATA.length} Visited`;
+
+      const grid = document.getElementById('locationsGrid');
+      document.getElementById('emptyState').classList.toggle('hidden', filtered.length > 0);
+
+      grid.innerHTML = filtered.map((loc) => {
+        const isVisited = visitedSet.has(loc.id);
+        return `
+          <article data-id="${loc.id}" class="loc-card ${isVisited ? 'visited' : ''}">
+            <div>
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:4px;">
+                <span style="font-size:0.72rem; font-weight:700; color:var(--accent);">#${loc.id} • ${loc.type}</span>
+                ${isVisited ? '<span class="badge badge-visited">✓ Visited</span>' : ''}
+              </div>
+              <h3 class="font-serif" style="font-size:0.98rem;">${loc.name}</h3>
+              <div style="font-size:0.75rem; color:var(--text-muted);">${loc.district}</div>
+              <div class="loc-tagline">“${loc.tagline}”</div>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding-top:8px; border-top:1px solid var(--border); font-size:0.76rem;">
+              <span style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:var(--text-main);">${loc.npcs.map((n) => n.name).join(' • ')}</span>
+              ${loc.hook ? '<span class="dm-only badge badge-hook">Hook</span>' : ''}
+            </div>
+          </article>`;
+      }).join('');
+
+      grid.querySelectorAll('.loc-card').forEach((c) => {
+        c.addEventListener('click', () => openLocationModal(Number(c.dataset.id)));
+      });
+
+      const tbody = document.getElementById('quickTableBody');
+      tbody.innerHTML = filtered.map((loc) => `
+        <tr data-id="${loc.id}" class="tbl-row">
+          <td style="font-weight:700;">${loc.id}. ${loc.name}</td>
+          <td>${loc.npcs.map((n) => n.name).join(', ')}</td>
+          <td style="color:var(--text-muted);">${loc.summary}</td>
+        </tr>`).join('');
+      tbody.querySelectorAll('.tbl-row').forEach((r) => {
+        r.addEventListener('click', () => openLocationModal(Number(r.dataset.id)));
+      });
+    }
+
+    function openLocationModal(id) {
+      const loc = GAZETTEER_DATA.find((l) => l.id === id);
+      if (!loc) return;
+      activeModalId = id;
+
+      const banner = document.getElementById('modalBanner');
+      const oldSvg = banner.querySelector('svg');
+      if (oldSvg) oldSvg.remove();
+      banner.insertAdjacentHTML('afterbegin', getSceneBannerSvg(loc.vibe));
+
+      document.getElementById('modalBadge').textContent = `#${loc.id} • ${loc.type}`;
+      document.getElementById('modalDistrict').textContent = loc.district;
+      document.getElementById('modalTitle').textContent = loc.name;
+
+      const isVisited = visitedSet.has(loc.id);
+
+      const npcsHtml = loc.npcs.map((n) => `
+        <div style="background:var(--modal-surface); border:1px solid var(--border); border-radius:12px; padding:10px 12px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:4px;">
+            <strong class="font-serif">${n.name}</strong>
+            <span class="badge badge-accent">${n.stat}</span>
+          </div>
+          <p style="font-size:0.8rem; color:var(--text-muted);">${n.bio}</p>
+        </div>`).join('');
+
+      const specialHtml = loc.special ? `
+        <div style="background:var(--modal-surface); border:1px solid var(--border-strong); border-radius:12px; padding:10px 12px;">
+          <div style="font-size:0.72rem; font-weight:700; text-transform:uppercase; color:var(--accent); margin-bottom:3px;">${loc.special.title}</div>
+          <p style="font-size:0.82rem;">${loc.special.text}</p>
+        </div>` : '';
+
+      const hookHtml = loc.hook ? `
+        <div class="dm-only hook-box">
+          <div class="hook-box-title">DM ${loc.hookType}</div>
+          <p>${loc.hook}</p>
+        </div>` : '';
+
+      document.getElementById('modalBody').innerHTML = `
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+          <span style="font-size:0.78rem; font-style:italic; color:var(--accent);">“${loc.tagline}”</span>
+          <button id="modalVisitedBtn" type="button" class="btn-secondary" style="padding:5px 10px; font-size:0.74rem;"></button>
+        </div>
+        <p style="background:var(--modal-surface); border:1px solid var(--border); border-radius:12px; padding:11px 12px;">${loc.place}</p>
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <div style="font-size:0.72rem; font-weight:700; text-transform:uppercase; color:var(--text-muted);">Key Inhabitants</div>
+          ${npcsHtml}
+        </div>
+        ${specialHtml}
+        ${hookHtml}`;
+
+      updateVisitedModalBtn();
+      document.getElementById('modalVisitedBtn').addEventListener('click', () => {
+        visitedSet.has(activeModalId) ? visitedSet.delete(activeModalId) : visitedSet.add(activeModalId);
+        saveState(); updateVisitedModalBtn(); renderLocations();
+      });
+
+      document.getElementById('detailModal').classList.remove('hidden-modal');
+    }
+
+    function updateVisitedModalBtn() {
+      const btn = document.getElementById('modalVisitedBtn');
+      if (!btn) return;
+      const v = visitedSet.has(activeModalId);
+      btn.textContent = v ? '✓ Visited' : '○ Mark Visited';
+      btn.style.color = v ? 'var(--success-text)' : 'var(--accent)';
+      btn.style.borderColor = v ? 'var(--success-border)' : 'var(--accent)';
+      btn.style.background = v ? 'var(--success-bg)' : 'var(--modal-surface)';
+    }
+
+    function renderCharacters() {
+      const grid = document.getElementById('charactersGrid');
+      grid.innerHTML = CHARACTERS_DATA.map((ch) => `
+        <div class="char-card">
+          <div class="char-head">
+            <div class="char-portrait">${ch.svg}</div>
+            <div style="min-width:0;">
+              <h3 class="font-serif" style="font-size:0.98rem;">${ch.name}</h3>
+              <div style="font-size:0.75rem; color:var(--accent); font-weight:600; margin-top:2px;">${ch.role}</div>
+              <div style="font-size:0.74rem; color:var(--text-muted); margin-top:4px;">${ch.voice}</div>
+            </div>
+          </div>
+          <div class="card-pad" style="display:flex; flex-direction:column; gap:8px;">
+            <div>
+              <button type="button" class="drawer-btn quote-toggle">
+                <span>Reveal Fey Riddle / Quote</span><span>▾</span>
+              </button>
+              <div class="drawer-box hidden">${ch.quote}</div>
+            </div>
+            <div class="dm-only">
+              <button type="button" class="drawer-btn secret-btn secret-toggle">
+                <span>DM Hidden Secret / Agenda</span><span>▾</span>
+              </button>
+              <div class="drawer-box hidden" style="border-left-color:var(--hook-border); font-style:normal;">${ch.secret}</div>
+            </div>
+          </div>
+        </div>`).join('');
+
+      grid.querySelectorAll('.quote-toggle, .secret-toggle').forEach((btn) => {
+        btn.addEventListener('click', () => btn.nextElementSibling.classList.toggle('hidden'));
+      });
+    }
+
+    function renderSessionClues() {
+      document.getElementById('clueProgressBadge').textContent = `${cluesSet.size} / ${SESSION_CLUES.length} Leads`;
+      const list = document.getElementById('sessionCluesList');
+      list.innerHTML = SESSION_CLUES.map((c) => {
+        const checked = cluesSet.has(c.id);
+        return `
+          <button type="button" data-clue="${c.id}" class="check-item ${checked ? 'checked' : ''}">
+            <span class="check-box">${checked ? '✓' : ''}</span>
+            <div>
+              <div style="font-size:0.84rem; font-weight:700; ${checked ? 'text-decoration:line-through; opacity:0.7;' : ''}">${c.title}</div>
+              <div style="font-size:0.76rem; color:var(--text-muted); margin-top:2px;">${c.detail}</div>
+            </div>
+          </button>`;
+      }).join('');
+      list.querySelectorAll('.check-item').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.clue;
+          cluesSet.has(id) ? cluesSet.delete(id) : cluesSet.add(id);
+          saveState();
+          renderSessionClues();
+        });
+      });
+    }
+
+    function renderRoadmap() {
+      document.getElementById('roadmapProgressBadge').textContent = `${roadmapSet.size} / ${ROADMAP_ITEMS.length} Done`;
+      const list = document.getElementById('roadmapList');
+      list.innerHTML = ROADMAP_ITEMS.map((item) => {
+        const checked = roadmapSet.has(item.id);
+        return `
+          <button type="button" data-road="${item.id}" class="check-item ${checked ? 'checked' : ''}">
+            <span class="check-box">${checked ? '✓' : ''}</span>
+            <div>
+              <div style="font-size:0.7rem; font-weight:700; color:var(--accent);">${item.folder}</div>
+              <div style="font-size:0.84rem; font-weight:700; ${checked ? 'text-decoration:line-through; opacity:0.7;' : ''}">${item.title}</div>
+              <div style="font-size:0.76rem; color:var(--text-muted); margin-top:2px;">${item.desc}</div>
+            </div>
+          </button>`;
+      }).join('');
+      list.querySelectorAll('.check-item').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.road;
+          roadmapSet.has(id) ? roadmapSet.delete(id) : roadmapSet.add(id);
+          saveState();
+          renderRoadmap();
+        });
+      });
+    }
+
+    function updateHoundTracker() {
+      document.getElementById('houndHpDisplay').textContent = `${houndHp} / ${HOUND_MAX}`;
+      document.getElementById('houndHpBar').style.width = `${(houndHp / HOUND_MAX) * 100}%`;
+      const tag = document.getElementById('houndStatusTag');
+      if (houndHp <= 0) { tag.textContent = 'Defeated'; tag.className = 'badge'; }
+      else if (houndHp <= HOUND_MAX / 2) { tag.textContent = 'Bloodied'; tag.className = 'badge badge-hook'; }
+      else { tag.textContent = 'Healthy'; tag.className = 'badge badge-visited'; }
+    }
+
+    // =========================================================================
+    // 7. WEB AUDIO API FOLK-HORROR SOUNDSCAPE MIXER
+    // =========================================================================
+    let audioCtx = null;
+    const tracks = {
+      wind: { active: false, node: null, gain: null },
+      chimes: { active: false, interval: null },
+      tide: { active: false, node: null, gain: null, interval: null }
+    };
+
+    function initAudio() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+    }
+
+    function makeBrownNoise(ctx, sec = 4) {
+      const buf = ctx.createBuffer(1, ctx.sampleRate * sec, ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      let last = 0;
+      for (let i = 0; i < data.length; i++) {
+        const w = Math.random() * 2 - 1;
+        data[i] = (last + 0.02 * w) / 1.02;
+        last = data[i];
+        data[i] *= 3.2;
+      }
+      return buf;
+    }
+
+    function toggleWind() {
+      initAudio();
+      const btn = document.getElementById('toggleWindBtn');
+      if (tracks.wind.active) {
+        tracks.wind.node.stop();
+        tracks.wind.active = false;
+        btn.textContent = 'Off';
+        btn.className = 'btn-secondary';
+        return;
+      }
+      const src = audioCtx.createBufferSource();
+      src.buffer = makeBrownNoise(audioCtx, 4);
+      src.loop = true;
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.value = 320;
+      filter.Q.value = 2.4;
+      const lfo = audioCtx.createOscillator();
+      lfo.frequency.value = 0.14;
+      const lfoG = audioCtx.createGain();
+      lfoG.gain.value = 170;
+      lfo.connect(lfoG).connect(filter.frequency);
+      lfo.start();
+      const gain = audioCtx.createGain();
+      gain.gain.value = Number(document.getElementById('windVol').value) * 0.45;
+      src.connect(filter).connect(gain).connect(audioCtx.destination);
+      src.start();
+      tracks.wind = { active: true, node: src, gain };
+      btn.textContent = 'Playing';
+      btn.className = 'btn-primary';
+    }
+
+    function playBellTone(freq, vol, dur = 3.2) {
+      if (!audioCtx) return;
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = freq;
+      g.gain.setValueAtTime(0.001, audioCtx.currentTime);
+      g.gain.linearRampToValueAtTime(vol, audioCtx.currentTime + 0.05);
+      g.gain.exponentialRampToValueAtTime(0.0008, audioCtx.currentTime + dur);
+      osc.connect(g).connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + dur + 0.1);
+    }
+
+    function toggleChimes() {
+      initAudio();
+      const btn = document.getElementById('toggleChimesBtn');
+      if (tracks.chimes.active) {
+        clearInterval(tracks.chimes.interval);
+        tracks.chimes.active = false;
+        btn.textContent = 'Off';
+        btn.className = 'btn-secondary';
+        return;
+      }
+      tracks.chimes.active = true;
+      const notes = [293.66, 349.23, 440.0, 523.25, 329.63];
+      const strike = () => playBellTone(notes[Math.floor(Math.random() * notes.length)], Number(document.getElementById('chimesVol').value) * 0.16);
+      strike();
+      tracks.chimes.interval = setInterval(() => { if (Math.random() < 0.65) strike(); }, 3400);
+      btn.textContent = 'Playing';
+      btn.className = 'btn-primary';
+    }
+
+    function toggleTide() {
+      initAudio();
+      const btn = document.getElementById('toggleTideBtn');
+      if (tracks.tide.active) {
+        tracks.tide.node.stop();
+        clearInterval(tracks.tide.interval);
+        tracks.tide.active = false;
+        btn.textContent = 'Off';
+        btn.className = 'btn-secondary';
+        return;
+      }
+      const src = audioCtx.createBufferSource();
+      src.buffer = makeBrownNoise(audioCtx, 5);
+      src.loop = true;
+      const lp = audioCtx.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.value = 180;
+      const gain = audioCtx.createGain();
+      gain.gain.value = Number(document.getElementById('tideVol').value) * 0.4;
+      src.connect(lp).connect(gain).connect(audioCtx.destination);
+      src.start();
+      const interval = setInterval(() => {
+        if (Math.random() < 0.45) playBellTone(196.0, Number(document.getElementById('tideVol').value) * 0.12, 4.0);
+      }, 5200);
+      tracks.tide = { active: true, node: src, gain, interval };
+      btn.textContent = 'Playing';
+      btn.className = 'btn-primary';
+    }
+
+    // =========================================================================
+    // 8. TAB NAVIGATION, THEME, DICE ROLLER & EVENT WIRING
+    // =========================================================================
+    function switchTab(name) {
+      activeTab = name;
+      document.querySelectorAll('.tab-panel').forEach((p) => p.classList.add('hidden'));
+      const target = document.getElementById(`tab-${name}`);
+      if (target) target.classList.remove('hidden');
+      document.querySelectorAll('.nav-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === name));
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function updateThemeIcon() {
+      const t = document.documentElement.getAttribute('data-theme');
+      document.getElementById('themeIcon').textContent = t === 'dark' ? '☀️' : '🌙';
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      updateThemeIcon();
+      initMapInteractions();
+
+      // Theme Toggle
+      document.getElementById('themeToggleBtn').addEventListener('click', () => {
+        const cur = document.documentElement.getAttribute('data-theme');
+        const next = cur === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        try { localStorage.setItem('ww_theme', next); } catch (e) {}
+        updateThemeIcon();
+      });
+
+      // DM / Player Mode Toggle
+      document.getElementById('modeToggleBtn').addEventListener('click', () => {
+        isDmMode = !isDmMode;
+        document.body.classList.toggle('player-mode', !isDmMode);
+        document.getElementById('modeBtnLabel').textContent = isDmMode ? 'DM' : 'Player';
+        document.getElementById('modeSubText').textContent = isDmMode ? 'DM Mode' : 'Player Mode';
+        if (!isDmMode && activeTab === 'session') switchTab('map');
+        renderLocations();
+      });
+
+      // Top Summary Banner
+      document.getElementById('summaryToggleBtn').addEventListener('click', () => {
+        const body = document.getElementById('summaryBody');
+        const hidden = body.classList.toggle('hidden');
+        document.getElementById('summaryChevron').textContent = hidden ? '▾' : '▴';
+      });
+      document.getElementById('dismissSummaryBtn').addEventListener('click', () => {
+        document.getElementById('topSummaryBanner').classList.add('hidden');
+      });
+      document.getElementById('jumpToInfoBtn').addEventListener('click', () => switchTab('info'));
+
+      // Bottom Navigation
+      document.querySelectorAll('.nav-btn').forEach((btn) => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      // Search & Filters
+      const sInput = document.getElementById('searchInput');
+      const cBtn = document.getElementById('clearSearchBtn');
+      sInput.addEventListener('input', (e) => {
+        searchQuery = e.target.value;
+        cBtn.classList.toggle('hidden', !searchQuery);
+        renderLocations();
+      });
+      cBtn.addEventListener('click', () => {
+        searchQuery = ''; sInput.value = ''; cBtn.classList.add('hidden'); renderLocations();
+      });
+
+      document.querySelectorAll('.cat-pill').forEach((p) => {
+        p.addEventListener('click', () => {
+          activeCategory = p.dataset.cat;
+          document.querySelectorAll('.cat-pill').forEach((el) => el.classList.toggle('active', el === p));
+          renderLocations();
+        });
+      });
+
+      document.querySelectorAll('.view-tab').forEach((t) => {
+        t.addEventListener('click', () => {
+          activeView = t.dataset.view;
+          document.querySelectorAll('.view-tab').forEach((el) => el.classList.toggle('active', el === t));
+          document.getElementById('cardsViewSection').classList.toggle('hidden', activeView !== 'cards');
+          document.getElementById('tableViewSection').classList.toggle('hidden', activeView !== 'table');
+        });
+      });
+
+      // Location Modal & Smart Zoom Reset
+      const autoResetBtn = document.getElementById('autoResetToggleBtn');
+      const syncAutoResetUI = () => {
+        autoResetBtn.classList.toggle('active', autoResetZoom);
+        autoResetBtn.setAttribute('aria-pressed', String(autoResetZoom));
+      };
+      syncAutoResetUI();
+      autoResetBtn.addEventListener('click', () => {
+        autoResetZoom = !autoResetZoom;
+        saveState();
+        syncAutoResetUI();
+      });
+
+      const closeDetail = (forceRecenter = false) => {
+        document.getElementById('detailModal').classList.add('hidden-modal');
+        if (forceRecenter || autoResetZoom) {
+          resetMap(true);
+        }
+      };
+      document.getElementById('closeDetailBtn').addEventListener('click', () => closeDetail(false));
+      document.getElementById('closeFooterBtn').addEventListener('click', () => closeDetail(false));
+      document.getElementById('closeAndRecenterBtn').addEventListener('click', () => closeDetail(true));
+      document.getElementById('detailBackdrop').addEventListener('click', () => closeDetail(false));
+      document.getElementById('prevLocBtn').addEventListener('click', () => openLocationModal(activeModalId === 1 ? 18 : activeModalId - 1));
+      document.getElementById('nextLocBtn').addEventListener('click', () => openLocationModal(activeModalId === 18 ? 1 : activeModalId + 1));
+
+      // Combat HP Tracker
+      document.querySelectorAll('.hp-btn').forEach((b) => {
+        b.addEventListener('click', () => {
+          houndHp = Math.max(0, Math.min(HOUND_MAX, houndHp + Number(b.dataset.hp)));
+          updateHoundTracker();
+        });
+      });
+      document.getElementById('resetHoundBtn').addEventListener('click', () => { houndHp = HOUND_MAX; updateHoundTracker(); });
+
+      // Parchment Props Modal
+      const closeProp = () => document.getElementById('propModal').classList.add('hidden-modal');
+      document.querySelectorAll('.prop-card').forEach((c) => {
+        c.addEventListener('click', () => {
+          document.getElementById('propContent').innerHTML = PROPS_CONTENT[c.dataset.prop] || '';
+          document.getElementById('propModal').classList.remove('hidden-modal');
+        });
+      });
+      document.getElementById('closePropBtn').addEventListener('click', closeProp);
+      document.getElementById('propBackdrop').addEventListener('click', closeProp);
+
+      // Audio Mixer
+      document.getElementById('toggleWindBtn').addEventListener('click', toggleWind);
+      document.getElementById('toggleChimesBtn').addEventListener('click', toggleChimes);
+      document.getElementById('toggleTideBtn').addEventListener('click', toggleTide);
+      document.getElementById('stopAllAudioBtn').addEventListener('click', () => {
+        if (tracks.wind.active) toggleWind();
+        if (tracks.chimes.active) toggleChimes();
+        if (tracks.tide.active) toggleTide();
+      });
+      document.getElementById('windVol').addEventListener('input', (e) => {
+        if (tracks.wind.gain) tracks.wind.gain.gain.value = Number(e.target.value) * 0.45;
+      });
+      document.getElementById('tideVol').addEventListener('input', (e) => {
+        if (tracks.tide.gain) tracks.tide.gain.gain.value = Number(e.target.value) * 0.4;
+      });
+
+      // Quick Dice Roller Drawer
+      const diceModal = document.getElementById('diceModal');
+      document.getElementById('openDiceBtn').addEventListener('click', () => diceModal.classList.remove('hidden-modal'));
+      document.getElementById('closeDiceBtn').addEventListener('click', () => diceModal.classList.add('hidden-modal'));
+      document.getElementById('diceBackdrop').addEventListener('click', () => diceModal.classList.add('hidden-modal'));
+      document.querySelectorAll('.die-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const sides = Number(btn.dataset.die);
+          const result = Math.floor(Math.random() * sides) + 1;
+          const numEl = document.getElementById('diceResultNum');
+          document.getElementById('diceResultLabel').textContent = `Rolled d${sides}${sides === 20 && result === 20 ? ' — CRITICAL!' : sides === 20 && result === 1 ? ' — FUMBLE!' : ''}`;
+          numEl.classList.remove('roll-pop');
+          void numEl.offsetWidth;
+          numEl.textContent = result;
+          numEl.classList.add('roll-pop');
+          diceHistory.unshift(`d${sides}: ${result}`);
+          if (diceHistory.length > 8) diceHistory.pop();
+          document.getElementById('diceHistory').innerHTML = diceHistory.map((h) => `<span class="badge badge-accent">${h}</span>`).join('');
+        });
+      });
+
+      // Info Tab: Original AI Chat Link
+      const chatEditor = document.getElementById('chatLinkEditor');
+      const chatStatus = document.getElementById('chatLinkStatus');
+      const chatInput = document.getElementById('chatUrlInput');
+
+      document.getElementById('openChatLinkBtn').addEventListener('click', () => {
+        if (savedChatUrl && savedChatUrl.trim()) {
+          window.open(savedChatUrl.trim(), '_blank', 'noopener,noreferrer');
+        } else {
+          chatEditor.classList.remove('hidden');
+          chatStatus.classList.remove('hidden');
+          chatStatus.textContent = 'No chat URL set yet — paste your shared Gemini link below and tap Save.';
+        }
+      });
+      document.getElementById('editChatLinkBtn').addEventListener('click', () => {
+        chatInput.value = savedChatUrl;
+        chatEditor.classList.toggle('hidden');
+      });
+      document.getElementById('cancelChatUrlBtn').addEventListener('click', () => chatEditor.classList.add('hidden'));
+      document.getElementById('saveChatUrlBtn').addEventListener('click', () => {
+        savedChatUrl = chatInput.value.trim();
+        try { localStorage.setItem('ww_chat_url', savedChatUrl); } catch (e) {}
+        chatEditor.classList.add('hidden');
+        chatStatus.classList.remove('hidden');
+        chatStatus.textContent = savedChatUrl ? '✓ Chat link saved! Tap "Open AI Chat Session" to test.' : 'Chat link cleared.';
+      });
+
+      // Initial Render
+      renderLocations();
+      renderCharacters();
+      renderSessionClues();
+      renderRoadmap();
+    });
+  </script>
+</body>
+</html>
